@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MODELS } from "@/lib/catalog/models";
 import { TIERS } from "@/lib/catalog/tiers";
-import { TASK_TYPES } from "@/lib/workload/schema";
+import { TASK_TYPES } from "@/lib/workload/limits";
 
 describe("model catalogue", () => {
   it("uses each model ID once", () => {

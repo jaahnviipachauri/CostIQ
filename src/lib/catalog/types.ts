@@ -1,4 +1,4 @@
-import type { TaskType } from "@/lib/workload/schema";
+import type { TaskType } from "@/lib/workload/limits";
 
 export interface Source {
   url: string;

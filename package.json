@@ -1,5 +1,5 @@
 {
-  "name": "downshift",
+  "name": "costiq",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,6 +14,7 @@
     "docs:pricing:check": "tsx scripts/generate-pricing-doc.ts --check"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -1,16 +1,7 @@
 import { MODELS } from "../src/lib/catalog/models";
 import { BENCHMARKS_CHECKED_ON, TASK_RULES, TIERS } from "../src/lib/catalog/tiers";
 import type { Model, Source } from "../src/lib/catalog/types";
-import { TASK_TYPES, type TaskType } from "../src/lib/workload/schema";
-
-const TASK_NAMES: Record<TaskType, string> = {
-  chat: "Chat",
-  classification: "Classification and extraction",
-  summarisation: "Summarisation",
-  code: "Code generation",
-  rag: "RAG and Q&A",
-  agentic: "Agentic and multi-step",
-};
+import { TASK_NAMES, TASK_TYPES, type TaskType } from "../src/lib/workload/limits";
 
 /** At least two decimals, and up to six where the price needs them. */
 function usd(amount: number): string {

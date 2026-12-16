@@ -43,7 +43,7 @@ Source: [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalys
 | Mistral Small 4 | 3 | Yes | [Artificial Analysis Intelligence Index v5.0.2: 4.3 at the only published setting.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) |
 | Ministral 3 (3B) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
 
-## Classification and extraction
+## Classification or extraction
 
 Source: [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index). Tagging and extraction are narrower than chat, so the capable bar is lower. Tier 1 starts at 45, tier 2 at 10. Below 4, a model is never recommended.
 
@@ -133,7 +133,7 @@ Source: [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalb
 | Ministral 3 (3B) | 3 | No | [No Terminal-Bench 4.1 result we rely on is published.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) Without evidence, we price this model but never recommend it. |
 | DeepSeek V4 Pro | 3 | Yes | [Terminal-Bench 4.1: 6.1% at high reasoning.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
 
-## RAG and Q&A
+## RAG or Q&A
 
 Source: [GDP.pdf](https://artificialanalysis.ai/evaluations/gdp-pdf). GDP.pdf tests answering from supplied documents, which is the core of RAG. Tier 1 starts at 23%, tier 2 at 13%. Below 5%, a model is never recommended.
 
@@ -163,7 +163,7 @@ Source: [GDP.pdf](https://artificialanalysis.ai/evaluations/gdp-pdf). GDP.pdf te
 | Ministral 3 (3B) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
 | DeepSeek V4 Pro | 3 | Yes | [GDP.pdf: 10.4% at high reasoning.](https://artificialanalysis.ai/evaluations/gdp-pdf) |
 
-## Agentic and multi-step
+## Agentic or multi-step
 
 Source: [AutomationBench-AA](https://artificialanalysis.ai/evaluations/automationbench-aa). It measures multi-step work across simulated business apps. Tier 1 starts at 60%, tier 2 at 40%. Below 20%, a model is never recommended.
 

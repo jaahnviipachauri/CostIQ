@@ -1,4 +1,4 @@
-import type { TaskType } from "@/lib/workload/schema";
+import type { TaskType } from "@/lib/workload/limits";
 import { MODELS } from "./models";
 import type { Model, Tier, TierPlacement, TierTable } from "./types";
 
