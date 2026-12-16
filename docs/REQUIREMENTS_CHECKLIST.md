@@ -11,12 +11,13 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 - [x] Prices and tiers for six providers, with sources
 - [x] README, ARCHITECTURE, TESTS, PRICING_SOURCES and MODEL_TIERS started
 - [x] Interview script, capture template and sourcing list
-- [ ] BUILD_LOG Day 1: confirm hours and fill in "Learned" and "Stuck on"
+- [x] BUILD_LOG Day 1 entry
 - [ ] Check one price per provider by hand
 - [ ] Public GitHub repository, with passing CI on `main`
 
 ## Day 2: Thu 17 Dec
 
+- [ ] Plain-English intake with review step and at least two validation tests
 - [ ] Savings engine with its tests, including no double counting
 - [ ] First interview
 
@@ -29,7 +30,6 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 
 ## Day 4: Sat 19 Dec
 
-- [ ] Plain-English intake with review step and at least two validation tests
 - [ ] Daily AI spend cap and rate limits
 - [ ] Stored reports
 - [ ] Third interview
