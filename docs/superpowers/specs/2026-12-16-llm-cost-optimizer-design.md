@@ -1,4 +1,4 @@
-# Downshift: LLM cost optimizer design
+# COSTIQ: LLM cost optimizer design
 
 Status: approved 2026-12-16. Working name; changeable until the landing copy is final.
 Brief received 2026-12-16. Deadline 2026-12-22, 11:59 PM IST.
