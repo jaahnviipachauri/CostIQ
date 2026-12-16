@@ -3,7 +3,7 @@ export const BRAND = {
   name: "COSTIQ",
   category: "AI Cost Intelligence & LLM Optimisation Platform",
   tagline: "Spend Smarter. Infer Better.",
-  headline: "Your AI bill is probably higher than it needs to be.",
+  headline: "Your AI bill is probably higher than it should be.",
   supporting: "Understand your AI spend. Find smarter models. Unlock hidden savings.",
   primaryCta: "Analyse My AI Spend",
   secondaryCta: "Explore How It Works",

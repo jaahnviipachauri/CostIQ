@@ -5,6 +5,7 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 ## Day 1: Wed 16 Dec
 
 - [x] COSTIQ name, logo, favicon and design tokens
+- [x] Hero headline within the 10-word limit
 - [x] Landing page, checked on desktop and mobile sizes
 - [x] Workload form with several lines, validation and saved state
 - [x] Prices and tiers for six providers, with sources
@@ -55,7 +56,3 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 
 - [ ] At least one meaningful commit. Five separate days are required.
 - [ ] A truthful build log entry
-
-## Decision to make
-
-- [ ] The brief limits the hero headline to 10 words. "Your AI bill is probably higher than it needs to be." has 11.
