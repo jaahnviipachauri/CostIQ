@@ -1,0 +1,56 @@
+import { Plus } from "lucide-react";
+import { Section } from "./Section";
+
+const QUESTIONS = [
+  {
+    question: "Is the calculator free?",
+    answer: "Yes. Meterline pays for it, and hopes teams with large bills will talk to them about committed capacity.",
+  },
+  {
+    question: "Do I need an account?",
+    answer: "No. There is nothing to sign up for, and you are never asked for an email before you see your results.",
+  },
+  {
+    question: "How accurate are the estimates?",
+    answer:
+      "The arithmetic is exact for the numbers you enter, at published list prices. Your real bill can differ because models count tokens differently, reasoning models write extra tokens, and you may have a negotiated rate.",
+  },
+  {
+    question: "How do you select alternative models?",
+    answer:
+      "Each model is placed in a quality tier for each type of task, using public benchmark scores. We only compare models in a tier you would accept. A benchmark is a guide, so test on your own data before switching.",
+  },
+  {
+    question: "Is my workload data stored?",
+    answer:
+      "Today, what you type on the workload page stays in your browser and is not sent to us. When saved reports arrive, we will store one only if you choose to save or share it.",
+  },
+  {
+    question: "What is prompt caching?",
+    answer:
+      "Many requests start with the same text, such as a system prompt. With caching, the provider keeps that part ready and charges much less to read it again. Some providers do this automatically, and others need a code change.",
+  },
+  {
+    question: "What is batch pricing?",
+    answer:
+      "Some providers charge half price if you can wait up to 24 hours for the answer. It suits overnight jobs such as tagging or summarising, but not live chat.",
+  },
+];
+
+export function Faq() {
+  return (
+    <Section id="faq" title="Questions people ask" raised>
+      <div className="max-w-3xl border-t border-line">
+        {QUESTIONS.map(({ question, answer }) => (
+          <details key={question} className="group border-b border-line">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium">
+              {question}
+              <Plus className="size-5 shrink-0 text-text-soft transition-transform group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <p className="max-w-[68ch] pb-6 leading-relaxed text-text-soft">{answer}</p>
+          </details>
+        ))}
+      </div>
+    </Section>
+  );
+}

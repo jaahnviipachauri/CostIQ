@@ -1,8 +1,23 @@
-export default function Home() {
+import { ClosingCta } from "@/components/landing/ClosingCta";
+import { Faq } from "@/components/landing/Faq";
+import { Hero } from "@/components/landing/Hero";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { ModelCoverage } from "@/components/landing/ModelCoverage";
+import { Optimisation } from "@/components/landing/Optimisation";
+import { Problem } from "@/components/landing/Problem";
+import { Trust } from "@/components/landing/Trust";
+
+export default function HomePage() {
   return (
-    <main>
-      <h1>Downshift</h1>
-      <p>Find out what your LLM workload costs, and what it could cost.</p>
-    </main>
+    <>
+      <Hero />
+      <Problem />
+      <HowItWorks />
+      <Optimisation />
+      <ModelCoverage />
+      <Trust />
+      <Faq />
+      <ClosingCta />
+    </>
   );
 }
