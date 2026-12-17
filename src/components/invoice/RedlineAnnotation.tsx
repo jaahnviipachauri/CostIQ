@@ -8,6 +8,12 @@ const PATHS = {
 } as const;
 
 /**
+ * Dash length in screen pixels, longer than any mark. The stroke does not scale with the SVG, so its dashes are
+ * measured on screen; a normalised pathLength would leave gaps in Chrome.
+ */
+const DASH = 2000;
+
+/**
  * A red-pen mark drawn over its content when it scrolls into view. With reduced motion the mark is already drawn.
  * The mark is decorative; what it points out is also said in text beside it.
  */
@@ -51,14 +57,13 @@ export function RedlineAnnotation({
       >
         <path
           d={PATHS[kind]}
-          pathLength={1}
           fill="none"
           stroke="var(--color-redline)"
           strokeWidth={1.5}
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           className="redline-path"
-          style={{ strokeDasharray: 1, strokeDashoffset: drawn ? 0 : 1, transitionDelay: `${delay}ms` }}
+          style={{ strokeDasharray: DASH, strokeDashoffset: drawn ? 0 : DASH, transitionDelay: `${delay}ms` }}
         />
       </svg>
     </span>

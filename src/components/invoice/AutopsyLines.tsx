@@ -48,7 +48,7 @@ export function AutopsyLines() {
   return (
     <ol className="border-t border-ink">
       {rows.map((row, index) => (
-        <li key={row.lever} className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[2.5rem_1fr_auto] md:grid-cols-[2.5rem_1fr_14rem_auto]">
+        <li key={row.lever} className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_8.5rem] md:grid-cols-[2.5rem_minmax(0,1fr)_14rem_8.5rem]">
           <span className="font-mono text-xs text-ink-soft">{String(index + 1).padStart(2, "0")}</span>
           <p className="font-mono text-sm leading-relaxed">{row.line}</p>
           <p className="font-serif text-[0.9375rem] italic leading-snug text-redline sm:col-start-2 md:col-start-3 md:row-start-1">
