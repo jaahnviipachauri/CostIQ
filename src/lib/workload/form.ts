@@ -9,6 +9,21 @@ import {
 } from "./limits";
 import type { WorkloadLine } from "./schema";
 
+/** Fields the plain-English entry can fill, and how sure it was about each. */
+export type MarkableField =
+  | "modelId"
+  | "requestsPerMonth"
+  | "inputTokens"
+  | "outputTokens"
+  | "task"
+  | "quality"
+  | "repeatedPrefixPercent"
+  | "batchablePercent";
+
+/** inferred: worked out from the description. assumed: not mentioned, so a default. missing: must be filled in. */
+export type FieldMark = "inferred" | "assumed" | "missing";
+export type FieldMarks = Partial<Record<MarkableField, FieldMark>>;
+
 /** A line as typed. Numbers stay as text so unfinished input survives a reload. */
 export interface FormLine {
   id: string;
@@ -23,6 +38,8 @@ export interface FormLine {
   batchablePercent: string;
   usesCaching: boolean;
   usesBatch: boolean;
+  /** Present only on lines filled from a description. Editing a field removes its mark. */
+  marks?: FieldMarks;
 }
 
 export type FieldErrors = Partial<Record<keyof FormLine, string>>;
@@ -85,6 +102,8 @@ export function validateLine(form: FormLine): LineValidation {
     return (value ?? 0) / 100;
   };
 
+  if (!form.modelId) errors.modelId = "Choose the model you use.";
+
   const label = form.label.trim();
   if (label.length > MAX_LABEL_LENGTH) errors.label = `Use ${MAX_LABEL_LENGTH} characters or fewer.`;
 
@@ -122,7 +141,8 @@ function isFormLine(value: unknown, knownModels: ReadonlySet<string>): value is 
   return (
     TEXT_FIELDS.every((field) => typeof line[field] === "string") &&
     typeof line.modelId === "string" &&
-    knownModels.has(line.modelId) &&
+    (line.modelId === "" || knownModels.has(line.modelId)) &&
+    (line.marks === undefined || (typeof line.marks === "object" && line.marks !== null)) &&
     TASK_TYPES.some((task) => task === line.task) &&
     QUALITIES.some((quality) => quality === line.quality) &&
     typeof line.usesCaching === "boolean" &&

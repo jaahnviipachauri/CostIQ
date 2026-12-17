@@ -22,6 +22,7 @@ describe("workloadSchema", () => {
 
   it.each([
     ["zero requests", { requestsPerMonth: 0 }],
+    ["negative output tokens", { outputTokens: -1 }],
     ["a share above 100%", { repeatedPrefixShare: 1.1 }],
     ["a model we do not list", { modelId: "made-up-model" }],
     ["more than 2 million input tokens", { inputTokens: 2_000_001 }],
