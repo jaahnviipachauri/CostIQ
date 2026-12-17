@@ -33,7 +33,7 @@ const PROVIDERS = [...new Set(MODELS.map((model) => model.provider))];
 export default function ModelsPage() {
   return (
     <Container className="py-12 sm:py-16">
-      <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Models and prices</h1>
+      <h1 className="font-serif text-4xl leading-tight sm:text-5xl">Models and prices</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-soft">
         The {MODELS.length} models COSTIQ prices, from {PROVIDERS.length} providers. Prices are US dollars per million
         tokens on each provider&rsquo;s standard paid tier, read from the linked pages on{" "}
@@ -59,10 +59,10 @@ export default function ModelsPage() {
               tabIndex={0}
               role="region"
               aria-label={`${provider} prices`}
-              className="mt-4 overflow-x-auto rounded-lg border border-line"
+              className="mt-4 overflow-x-auto border-y border-ink bg-paper"
             >
               <table className="w-full min-w-[52rem] border-collapse text-left text-[0.9375rem]">
-                <thead className="bg-bg-raised text-sm text-text-soft">
+                <thead className="border-b border-ink font-mono text-xs text-ink-soft">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Model</th>
                     <th scope="col" className="px-4 py-3 text-right font-medium">Input</th>

@@ -1,40 +1,39 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/brand/BrandMark";
-import { Container } from "@/components/ui/Container";
 import { BRAND } from "@/lib/brand";
+import { CATALOG_VERSION } from "@/lib/catalog/models";
+import { formatDate } from "@/lib/format";
 import { ANALYSE_PATH, NAVIGATION } from "./navigation";
 
+/** A sparse colophon on the desk, under the paper. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line py-12 text-[0.9375rem] text-text-soft">
-      <Container className="grid gap-10 sm:grid-cols-[1.4fr_1fr_1.4fr]">
+    <footer className="border-t border-hairline px-4 py-10 text-[0.8125rem] text-ink-soft print:hidden sm:px-6 [body:has(.desk-page)_&]:border-transparent">
+      <div className="mx-auto grid max-w-[960px] gap-8 sm:grid-cols-[1fr_1fr_1.4fr]">
         <div>
-          <p className="flex items-center gap-2.5 font-semibold tracking-[0.04em] text-text">
-            <BrandMark className="size-5" />
-            {BRAND.name}
-          </p>
-          <p className="mt-3">{BRAND.tagline}</p>
+          <p className="font-semibold uppercase text-ink">{BRAND.name}</p>
+          <p className="mt-1">{BRAND.tagline}</p>
+          <p className="mt-3 font-mono text-[0.75rem]">Prices checked {formatDate(CATALOG_VERSION)}</p>
         </div>
         <nav aria-label="Footer">
-          <ul className="space-y-2.5">
+          <ul className="space-y-1.5 font-mono">
             <li>
-              <Link href={ANALYSE_PATH} className="hover:text-text">Analyse a workload</Link>
+              <Link href={ANALYSE_PATH} className="hover:text-ink hover:underline">New audit</Link>
             </li>
             {NAVIGATION.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:text-text">{item.label}</Link>
+                <Link href={item.href} className="hover:text-ink hover:underline">{item.label}</Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="space-y-3">
+        <div className="space-y-2">
           <p>
             A free tool from Meterline, a fictional company created for a web development assignment. Meterline sells
             committed LLM capacity and request routing.
           </p>
-          <p>The privacy policy and terms are still being written, so there is nothing to link to yet.</p>
+          <p>Form entries stay in your browser. Plain-English descriptions are sent to Anthropic to fill in the form and are not stored.</p>
         </div>
-      </Container>
+      </div>
     </footer>
   );
 }

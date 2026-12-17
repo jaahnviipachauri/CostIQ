@@ -123,3 +123,10 @@
     transition: none;
   }
 }
+
+/* Below xl the sample subtotal is a fixed bar at the bottom; keep scrolled-to content clear of it. */
+@media (width < 80rem) {
+  html:has(.desk-page) {
+    scroll-padding-bottom: 6rem;
+  }
+}

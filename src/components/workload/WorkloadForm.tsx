@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { HANDOFF_KEY } from "@/lib/handoff";
 import { canServe, currentCost } from "@/lib/engine/price";
 import type { IntakeLine } from "@/lib/intake/schema";
 import type { IntakeResult } from "@/lib/intake/service";
@@ -155,14 +156,14 @@ export function WorkloadForm({ models, defaultModelId, intakeAvailable }: Worklo
     }
   };
 
-  const analyse = async () => {
+  const analyse = async (text = description) => {
     setBusy(true);
     setProblem(null);
     try {
       const response = await fetch("/api/intake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description }),
+        body: JSON.stringify({ description: text }),
       });
       const result: unknown = await response.json().catch(() => null);
       if (!isIntakeResult(result)) {
@@ -202,6 +203,18 @@ export function WorkloadForm({ models, defaultModelId, intakeAvailable }: Worklo
     focusSoon("description");
   };
 
+  // A description typed on the landing page arrives once through sessionStorage.
+  useEffect(() => {
+    const handed = sessionStorage.getItem(HANDOFF_KEY);
+    if (!handed) return;
+    sessionStorage.removeItem(HANDOFF_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a one-time read of browser-only storage after hydration
+    setDescription(handed);
+    if (intakeAvailable) void analyse(handed);
+    else focusSoon("description");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival
+  }, []);
+
   return (
     <div className="space-y-8">
       <DescribePanel
@@ -213,7 +226,7 @@ export function WorkloadForm({ models, defaultModelId, intakeAvailable }: Worklo
           setDescription(text);
           setProblem(null);
         }}
-        onAnalyse={analyse}
+        onAnalyse={() => void analyse()}
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
@@ -232,7 +245,9 @@ export function WorkloadForm({ models, defaultModelId, intakeAvailable }: Worklo
               onUndo={undoReview}
             />
           ) : (
-            <h2 className="text-xl font-semibold tracking-tight">Or enter the details yourself</h2>
+            <h2 id="manual" tabIndex={-1} className="scroll-mt-20 text-xl font-semibold tracking-tight">
+              Or enter the details yourself
+            </h2>
           )}
           <form
             noValidate

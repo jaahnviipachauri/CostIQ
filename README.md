@@ -10,7 +10,7 @@ Last updated on Day 2, 17 December 2026.
 
 | Feature | Status |
 |---|---|
-| Landing page | Working |
+| Landing page as a sample invoice: Line 00 description box, red-pen review, strategy diff, sample workloads, all priced by the real engine and labelled as samples | Working |
 | Manual workload form: up to 10 lines, validation, saved in the browser | Working |
 | Plain-English workload entry: Claude fills the form, you review marked values, then calculate | Built and tested with recorded replies; not yet run against the real API. Needs `AI_API_KEY`. Stays off on the live site until the shared spending cap exists |
 | Current cost per workload: tokens, input and output cost, month, year and per request, updating as you edit | Working |

@@ -1,7 +1,6 @@
-import { Plus } from "lucide-react";
-import { Section } from "./Section";
+import { Minus, Plus } from "lucide-react";
 
-const QUESTIONS = [
+export const QUESTIONS = [
   {
     question: "Is the calculator free?",
     answer: "Yes. Meterline pays for it, and hopes teams with large bills will talk to them about committed capacity.",
@@ -37,20 +36,21 @@ const QUESTIONS = [
   },
 ];
 
-export function Faq() {
+/** The FAQ, written as numbered notes at the foot of the invoice. */
+export function Disclosures() {
   return (
-    <Section id="faq" title="Questions people ask" raised>
-      <div className="max-w-3xl border-t border-line">
-        {QUESTIONS.map(({ question, answer }) => (
-          <details key={question} className="group border-b border-line">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium">
-              {question}
-              <Plus className="size-5 shrink-0 text-text-soft transition-transform group-open:rotate-45" aria-hidden="true" />
-            </summary>
-            <p className="max-w-[68ch] pb-6 leading-relaxed text-text-soft">{answer}</p>
-          </details>
-        ))}
-      </div>
-    </Section>
+    <div className="border-t border-ink">
+      {QUESTIONS.map(({ question, answer }, index) => (
+        <details key={question} className="group border-b border-rule">
+          <summary className="grid cursor-pointer list-none grid-cols-[4.5rem_1fr_auto] items-baseline gap-3 py-4">
+            <span className="font-mono text-xs text-ink-soft">Note {String(index + 1).padStart(2, "0")}</span>
+            <span className="font-medium">{question}</span>
+            <Plus className="size-4 self-center group-open:hidden" strokeWidth={1.35} aria-hidden="true" />
+            <Minus className="hidden size-4 self-center group-open:block" strokeWidth={1.35} aria-hidden="true" />
+          </summary>
+          <p className="max-w-[68ch] pb-5 pl-0 text-[0.9375rem] leading-relaxed text-ink-soft sm:pl-[5.25rem]">{answer}</p>
+        </details>
+      ))}
+    </div>
   );
 }

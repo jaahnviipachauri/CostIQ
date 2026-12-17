@@ -54,7 +54,7 @@ test.afterEach(() => {
 
 test("a visitor goes from the landing page to a saved, priced workload", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("main").getByRole("link", { name: "Analyse My AI Spend" }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Run your own audit" }).click();
   await expect(page).toHaveURL("/workload");
 
   await calculate(page);
@@ -151,6 +151,33 @@ test("an intake failure keeps the text and points to the form", async ({ page })
   problems = problems.filter((problem) => !problem.includes("status of 429"));
   await expect(page.getByLabel("Workload description")).toHaveValue("We run a chatbot with 1,000 requests a day.");
   await expect(page.getByLabel("Requests per month")).toBeEditable();
+});
+
+test("the landing invoice prices a sample and follows the strategy toggles", async ({ page }) => {
+  await page.goto("/");
+  const diff = page.getByRole("group", { name: "Changes to the sample bill" });
+  await expect(diff.getByText("$1,400.00 → $91.49")).toBeVisible();
+
+  const toggle = page.getByRole("button", { name: /Switch model/ });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(diff.getByText("$1,400.00 → $346.37")).toBeVisible();
+
+  await page.getByRole("button", { name: "Tear off unnecessary spend" }).click();
+  await expect(page.getByRole("button", { name: "Restore waste" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a description typed on the landing page is analysed on the workload page, never put in the URL", async ({ page }) => {
+  await mockIntake(page, 200, extracted);
+  const text = "We run a chatbot with 50,000 requests a month on GPT-6.1 Terra.";
+  await page.goto("/");
+  await page.getByLabel("Line 00 · Describe your workload").fill(text);
+  await page.getByRole("button", { name: "Run cost audit →" }).click();
+
+  await expect(page).toHaveURL("/workload");
+  await expect(page.getByRole("heading", { name: "Check what we filled in" })).toBeVisible();
+  await expect(page.getByLabel("Workload description")).toHaveValue(text);
+  expect(page.url()).not.toContain("chatbot");
 });
 
 test("the intake endpoint refuses empty and over-long text before any AI call", async ({ request }) => {

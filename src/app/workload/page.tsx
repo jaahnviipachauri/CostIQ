@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StepBar } from "@/components/workload/StepBar";
 import { Container } from "@/components/ui/Container";
 import type { ModelOption } from "@/components/workload/types";
 import { WorkloadForm } from "@/components/workload/WorkloadForm";
@@ -28,8 +29,9 @@ const OPTIONS: ModelOption[] = MODELS.map((model) => ({
 
 export default function WorkloadPage() {
   return (
-    <Container className="py-12 sm:py-16">
-      <h1 className="text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Let&rsquo;s understand your AI workload.</h1>
+    <Container className="py-8 sm:py-10">
+      <StepBar />
+      <h1 className="mt-8 font-serif text-4xl leading-tight sm:text-5xl">Let&rsquo;s understand your AI workload.</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-soft">
         Tell us what you&rsquo;re running. We&rsquo;ll identify where your money is going. Form entries stay in this
         browser.

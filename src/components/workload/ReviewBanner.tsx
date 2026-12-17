@@ -12,7 +12,7 @@ interface ReviewBannerProps {
 
 export function ReviewBanner({ count, notes, busy, onEdit, onReanalyse, onCalculate, onUndo }: ReviewBannerProps) {
   return (
-    <section aria-labelledby="review-title" className="rounded-lg border border-accent/40 bg-surface p-5 sm:p-6">
+    <section aria-labelledby="review-title" className="rounded-lg border border-ink bg-surface p-5 sm:p-6">
       <h2 id="review-title" tabIndex={-1} className="font-medium">
         Check what we filled in
       </h2>

@@ -14,7 +14,8 @@ export function useAnimatedNumber(target: number, durationMs = 450): number {
     let frame = 0;
     const began = performance.now();
     const step = (now: number) => {
-      const progress = instant ? 1 : Math.min(1, (now - began) / durationMs);
+      // A frame can be stamped slightly before the effect ran, so clamp at 0.
+      const progress = instant ? 1 : Math.min(1, Math.max(0, (now - began) / durationMs));
       const eased = 1 - (1 - progress) ** 3;
       const value = start + (target - start) * eased;
       from.current = value;

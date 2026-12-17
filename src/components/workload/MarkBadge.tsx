@@ -1,9 +1,9 @@
 import type { FieldMark } from "@/lib/workload/form";
 
 const STYLES: Record<FieldMark, { text: string; className: string }> = {
-  inferred: { text: "Inferred", className: "border-accent/50 text-accent" },
-  assumed: { text: "Assumed", className: "border-warning/50 text-warning" },
-  missing: { text: "Missing", className: "border-error/60 text-error" },
+  inferred: { text: "Inferred", className: "border-ink/60 bg-paper text-ink" },
+  assumed: { text: "Assumed", className: "border-advisory-ink/50 bg-advisory text-advisory-ink" },
+  missing: { text: "Missing", className: "border-redline bg-diff-del text-redline" },
 };
 
 /** Says where a value filled from a description came from. Unknown values from an old draft show nothing. */

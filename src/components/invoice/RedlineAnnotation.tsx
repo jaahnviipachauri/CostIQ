@@ -40,7 +40,7 @@ export function RedlineAnnotation({
 
   const inset = kind === "oval" ? "-inset-x-3 -inset-y-2" : "-inset-x-1 inset-y-0";
   return (
-    <span ref={ref} className="relative inline-block">
+    <span ref={ref} className={`relative inline-block ${kind === "strike" ? "whitespace-nowrap" : ""}`}>
       {children}
       <svg
         aria-hidden="true"
