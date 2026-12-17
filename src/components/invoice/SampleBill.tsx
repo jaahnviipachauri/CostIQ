@@ -2,6 +2,7 @@
 
 import { RedlineAnnotation } from "./RedlineAnnotation";
 import { useSampleAudit } from "./SampleAuditContext";
+import { Reprint } from "@/components/motion/Reprint";
 import { millions, num, usd } from "./money";
 
 /** The first rows of the sample bill, visible straight under Line 00. */
@@ -30,23 +31,23 @@ export function SampleBill() {
         <tbody className="font-mono">
           <tr className="border-b border-rule">
             <th scope="row" className="py-2.5 font-sans font-normal">Input tokens · {model.name}</th>
-            <td className="hidden py-2.5 text-right sm:table-cell">{millions(requests * scenario.inputTokens)}</td>
-            <td className="hidden py-2.5 text-right sm:table-cell">{usd(model.inputPerM)} /M</td>
-            <td className="py-2.5 text-right">{usd(scenario.baselineInput)}</td>
+            <td className="hidden py-2.5 text-right sm:table-cell"><Reprint row={0} value={millions(requests * scenario.inputTokens)} /></td>
+            <td className="hidden py-2.5 text-right sm:table-cell"><Reprint row={0} value={`${usd(model.inputPerM)} /M`} /></td>
+            <td className="py-2.5 text-right"><Reprint row={0} value={usd(scenario.baselineInput)} /></td>
           </tr>
           <tr className="border-b border-rule">
             <th scope="row" className="py-2.5 font-sans font-normal">Output tokens · {model.name}</th>
-            <td className="hidden py-2.5 text-right sm:table-cell">{millions(requests * scenario.outputTokens)}</td>
-            <td className="hidden py-2.5 text-right sm:table-cell">{usd(model.outputPerM)} /M</td>
-            <td className="py-2.5 text-right">{usd(scenario.baselineOutput)}</td>
+            <td className="hidden py-2.5 text-right sm:table-cell"><Reprint row={1} value={millions(requests * scenario.outputTokens)} /></td>
+            <td className="hidden py-2.5 text-right sm:table-cell"><Reprint row={1} value={`${usd(model.outputPerM)} /M`} /></td>
+            <td className="py-2.5 text-right"><Reprint row={1} value={usd(scenario.baselineOutput)} /></td>
           </tr>
           <tr className="border-b border-rule">
             <th scope="row" className="py-2.5 font-sans font-normal">Subtotal at list price</th>
             <td className="hidden sm:table-cell" />
             <td className="hidden sm:table-cell" />
             <td className="py-2.5 text-right">
-              <RedlineAnnotation kind="strike" delay={400}>
-                {usd(fullAudit.baseline)}
+              <RedlineAnnotation kind="strike">
+                <Reprint row={2} value={usd(fullAudit.baseline)} />
               </RedlineAnnotation>
             </td>
           </tr>
@@ -54,7 +55,7 @@ export function SampleBill() {
             <th scope="row" className="py-2.5 font-sans font-semibold">Redlined, every strategy applied</th>
             <td className="hidden sm:table-cell" />
             <td className="hidden sm:table-cell" />
-            <td className="py-2.5 text-right font-semibold">{usd(fullAudit.final)}</td>
+            <td className="py-2.5 text-right font-semibold"><Reprint row={3} value={usd(fullAudit.final)} /></td>
           </tr>
         </tbody>
       </table>

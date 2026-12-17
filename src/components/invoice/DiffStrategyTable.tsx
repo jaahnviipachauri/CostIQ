@@ -1,8 +1,13 @@
 "use client";
 
+import { AnimatePresence, m } from "motion/react";
+import { Reprint } from "@/components/motion/Reprint";
+import { DURATION, EASE_MECHANICAL } from "@/lib/motion";
 import { LEVERS, type LeverId } from "@/lib/sample-table";
 import { useSampleAudit } from "./SampleAuditContext";
 import { num, pct, usd } from "./money";
+
+const patch = { duration: DURATION.patch, ease: EASE_MECHANICAL };
 
 /** The strategy comparison written as a code diff. Each toggle changes the lines, the totals and the margin ticker. */
 export function DiffStrategyTable() {
@@ -48,30 +53,50 @@ export function DiffStrategyTable() {
           @@ -baseline +optimised ({num(scenario.requestsPerMonth)} req/mo · deterministic math) @@
         </p>
         {audit.steps.length === 0 && <p className="px-4 py-3 text-ink-soft">  No strategies applied. The bill is unchanged.</p>}
-        {audit.steps.map((step) => (
-          <div key={step.lever}>
-            <p className="grid grid-cols-[1.25rem_1fr] bg-diff-del px-4 py-1.5">
-              <span aria-hidden="true" className="text-redline">−</span>
-              <span>
-                <span className="sr-only">Removed: </span>
-                {removed[step.lever]}
-              </span>
-            </p>
-            <p className="grid grid-cols-[1.25rem_1fr_auto] gap-x-3 border-b border-rule px-4 py-1.5">
-              <span aria-hidden="true">+</span>
-              <span>
-                <span className="sr-only">Added: </span>
-                {added[step.lever]}
-              </span>
-              <span className="font-semibold">−{usd(step.saving)}</span>
-            </p>
-          </div>
-        ))}
+        <div className="relative">
+          <AnimatePresence initial={false} mode="popLayout">
+            {audit.steps.map((step, index) => (
+              <m.div key={step.lever} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+                <p className="relative grid grid-cols-[1.25rem_1fr] bg-diff-del px-4 py-1.5">
+                  <span aria-hidden="true" className="text-redline">−</span>
+                  <span className="relative justify-self-start">
+                    <span className="sr-only">Removed: </span>
+                    {removed[step.lever]}
+                    {/* A strike drawn once, when a strategy is switched on. */}
+                    <m.span
+                      aria-hidden="true"
+                      data-motion="strike"
+                      data-print="hide"
+                      initial={{ scaleX: 0, opacity: 1 }}
+                      animate={{ scaleX: 1, opacity: 0 }}
+                      transition={{ scaleX: patch, opacity: { duration: 0.2, delay: 0.3 } }}
+                      className="absolute inset-x-0 top-1/2 h-px origin-left bg-redline"
+                    />
+                  </span>
+                </p>
+                <m.p
+                  data-motion="patch"
+                  initial={{ clipPath: "inset(0 0 100% 0)" }}
+                  animate={{ clipPath: "inset(0 0 0% 0)" }}
+                  transition={{ ...patch, delay: DURATION.patchStagger * (index + 1) }}
+                  className="grid grid-cols-[1.25rem_1fr_auto] gap-x-3 border-b border-rule px-4 py-1.5"
+                >
+                  <span aria-hidden="true">+</span>
+                  <span>
+                    <span className="sr-only">Added: </span>
+                    {added[step.lever]}
+                  </span>
+                  <Reprint row={index} className="font-semibold" value={`−${usd(step.saving)}`} />
+                </m.p>
+              </m.div>
+            ))}
+          </AnimatePresence>
+        </div>
         <p className="grid grid-cols-[1.25rem_1fr_auto] gap-x-3 px-4 py-2.5">
           <span aria-hidden="true" />
           <span>monthly total</span>
           <span>
-            {usd(audit.baseline)} → <span className="font-semibold">{usd(audit.final)}</span>
+            {usd(audit.baseline)} → <Reprint row={audit.steps.length} className="font-semibold" value={usd(audit.final)} />
           </span>
         </p>
       </div>

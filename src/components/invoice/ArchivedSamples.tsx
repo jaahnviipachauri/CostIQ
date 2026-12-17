@@ -1,5 +1,6 @@
 "use client";
 
+import { RulerTable } from "./RulerTable";
 import { useRef, useState } from "react";
 import { useSampleAudit } from "./SampleAuditContext";
 import { num, usd, usdWhole } from "./money";
@@ -22,7 +23,11 @@ export function ArchivedSamples() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Sample workloads" className="flex flex-wrap border-b border-ink">
+      <div
+        role="tablist"
+        aria-label="Sample workloads"
+        className="flex flex-wrap border-b border-ink"
+      >
         {scenarios.map((item, index) => (
           <button
             key={item.id}
@@ -46,34 +51,55 @@ export function ArchivedSamples() {
           </button>
         ))}
       </div>
-      <div id={`case-panel-${scenario.id}`} role="tabpanel" aria-labelledby={`case-tab-${scenario.id}`} className="pt-5">
+      <div
+        id={`case-panel-${scenario.id}`}
+        role="tabpanel"
+        aria-labelledby={`case-tab-${scenario.id}`}
+        className="pt-5"
+      >
         <p className="max-w-[68ch] text-sm leading-relaxed text-ink-soft">
-          <span className="mr-2 border border-ink px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-ink">SAMPLE</span>
+          <span className="mr-2 border border-ink px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium text-ink">
+            SAMPLE
+          </span>
           {scenario.description}
         </p>
-        <table className="mt-5 w-full text-left text-sm">
-          <caption className="sr-only">{scenario.title}: monthly cost before and after</caption>
-          <tbody className="font-mono">
-            <tr className="border-y border-rule">
-              <th scope="row" className="py-3 font-sans font-normal">Baseline · {scenario.baselineModel.name}, {num(scenario.requestsPerMonth)} req/mo</th>
-              <td className="py-3 text-right">{usd(baseline)}</td>
-            </tr>
-            <tr className="border-b border-rule">
-              <th scope="row" className="py-3 font-sans font-normal">
-                Switched and routed · {scenario.switchToName} + {scenario.routeToName}
-              </th>
-              <td className="py-3 text-right">{usd(routed)}</td>
-            </tr>
-            <tr className="border-b border-rule">
-              <th scope="row" className="py-3 font-sans font-normal">Plus caching and batch</th>
-              <td className="py-3 text-right">{usd(full)}</td>
-            </tr>
-            <tr className="border-b-[3px] border-ink">
-              <th scope="row" className="py-3 font-sans font-semibold">Annual recovery</th>
-              <td className="py-3 text-right text-lg font-semibold">{usdWhole((baseline - full) * 12)}</td>
-            </tr>
-          </tbody>
-        </table>
+        <RulerTable>
+          <table className="mt-5 w-full text-left text-sm">
+            <caption className="sr-only">
+              {scenario.title}: monthly cost before and after
+            </caption>
+            <tbody className="font-mono">
+              <tr className="border-y border-rule">
+                <th scope="row" className="py-3 font-sans font-normal">
+                  Baseline · {scenario.baselineModel.name},{" "}
+                  {num(scenario.requestsPerMonth)} req/mo
+                </th>
+                <td className="py-3 text-right">{usd(baseline)}</td>
+              </tr>
+              <tr className="border-b border-rule">
+                <th scope="row" className="py-3 font-sans font-normal">
+                  Switched and routed · {scenario.switchToName} +{" "}
+                  {scenario.routeToName}
+                </th>
+                <td className="py-3 text-right">{usd(routed)}</td>
+              </tr>
+              <tr className="border-b border-rule">
+                <th scope="row" className="py-3 font-sans font-normal">
+                  Plus caching and batch
+                </th>
+                <td className="py-3 text-right">{usd(full)}</td>
+              </tr>
+              <tr className="border-b-[3px] border-ink">
+                <th scope="row" className="py-3 font-sans font-semibold">
+                  Annual recovery
+                </th>
+                <td className="py-3 text-right text-lg font-semibold">
+                  {usdWhole((baseline - full) * 12)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </RulerTable>
         <button
           type="button"
           onClick={() => {

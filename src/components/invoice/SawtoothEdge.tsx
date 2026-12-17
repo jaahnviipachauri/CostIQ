@@ -4,7 +4,7 @@ export function SawtoothEdge({ side }: { side: "top" | "bottom" }) {
   return (
     <div
       aria-hidden="true"
-      className="h-[9px] w-full print:hidden"
+      className="desk-chrome h-[9px] w-full print:hidden"
       style={{
         backgroundImage: `linear-gradient(${angle[0]}, var(--color-paper) 6px, transparent 0), linear-gradient(${angle[1]}, var(--color-paper) 6px, transparent 0)`,
         backgroundSize: "12px 12px",

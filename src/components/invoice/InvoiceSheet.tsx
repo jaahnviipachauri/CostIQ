@@ -5,7 +5,7 @@ export function InvoiceSheet({ children, className = "" }: { children: React.Rea
   return (
     <div className={`mx-auto w-full max-w-[960px] ${className}`}>
       <SawtoothEdge side="top" />
-      <div className="border-x border-hairline bg-paper print:border-0">{children}</div>
+      <div className="relative border-x border-hairline bg-paper print:border-0">{children}</div>
       <SawtoothEdge side="bottom" />
     </div>
   );

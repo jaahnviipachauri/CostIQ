@@ -9,6 +9,8 @@ import { InvoiceTotals } from "@/components/invoice/InvoiceFinale";
 import { InvoiceSection, InvoiceSheet } from "@/components/invoice/InvoiceSheet";
 import { Masthead } from "@/components/invoice/Masthead";
 import { MeterlineMemo } from "@/components/invoice/MeterlineMemo";
+import { ReadingGauge } from "@/components/invoice/ReadingGauge";
+import { ReceiptStub } from "@/components/invoice/ReceiptStub";
 import { PerforationSeam } from "@/components/invoice/PerforationSeam";
 import { ProcessLedger } from "@/components/invoice/ProcessLedger";
 import { RateSheet } from "@/components/invoice/RateSheet";
@@ -26,12 +28,14 @@ export default function HomePage() {
   const intakeAvailable = readIntakeEnv().state === "ready";
 
   return (
-    <div className="desk-page pb-28 pt-0 sm:pt-6 xl:pb-16">
+    <div className="desk-page overflow-x-clip pb-28 pt-0 sm:pt-6 xl:pb-16">
       <SampleAuditProvider scenarios={buildSampleTable()}>
         <div className="mx-auto grid max-w-[1320px] gap-x-6 sm:px-4 xl:grid-cols-[1fr_minmax(0,960px)_12rem]">
           <div aria-hidden="true" className="hidden xl:block" />
           <div className="min-w-0">
             <InvoiceSheet>
+              <ReceiptStub watch="top" />
+              <ReadingGauge />
               <div id="top" className="scroll-mt-20">
                 <Masthead />
                 <IntakeLine available={intakeAvailable} />
