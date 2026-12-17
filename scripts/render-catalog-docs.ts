@@ -16,6 +16,7 @@ function pricingLines(model: Model): string[] {
   const { cache, batch, longContext } = model;
   const lines = [
     `- ${model.name}: input ${usd(model.inputPerM)} / output ${usd(model.outputPerM)} per 1M tokens — ${cite(model.source)}`,
+    `  - Model ID: \`${model.id}\``,
   ];
   if (model.priceNote) lines.push(`  - ${model.priceNote}`);
   if (model.retiresOn) lines.push(`  - Shuts down ${model.retiresOn}. Priced for current users, never recommended.`);
@@ -47,7 +48,13 @@ export function renderPricingSources(): string {
   );
   return `# Pricing sources
 
-Generated from \`src/lib/catalog/models.ts\` by \`npm run docs:pricing\`; do not edit by hand. CI fails if this file and the engine differ. Prices are USD list prices per 1 million tokens.
+Generated from \`src/lib/catalog/models.ts\` by \`npm run docs:pricing\`; do not edit by hand. CI fails if this file and the engine differ. Prices are USD list prices per 1 million tokens on each provider's standard paid tier: no free tier, priority tier or negotiated rate. The same prices are shown in the app at \`/models\`.
+
+## How the prices were checked
+
+- Every price was read from the provider page linked beside it on the date shown.
+- On 16 December 2026 the author checked one model per provider by hand against those pages: OpenAI GPT-6.1 Terra, Anthropic Claude Sonnet 5.5, Google Gemini 4 Carbon, Mistral Large 4 and DeepSeek's Flash model. All matched. DeepSeek's page shows the off-peak price; COSTIQ uses the weekly blend described under DeepSeek.
+- Together AI has not yet been checked by hand.
 
 ${sections.join("\n\n")}
 

@@ -12,13 +12,16 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 - [x] README, ARCHITECTURE, TESTS, PRICING_SOURCES and MODEL_TIERS started
 - [x] Interview script, capture template and sourcing list
 - [x] BUILD_LOG Day 1 entry
-- [ ] Check one price per provider by hand
-- [ ] Public GitHub repository, with passing CI on `main`
+- [ ] Check one price per provider by hand (five of six matched on 16 Dec; Together AI still to check)
+- [x] Public GitHub repository, with passing CI on `main`
 
 ## Day 2: Thu 17 Dec
 
-- [ ] Plain-English intake with review step and at least two validation tests
-- [ ] Savings engine with its tests, including no double counting
+- [x] Pricing engine: monthly, yearly and per-request cost for each line, with caching, batch and long-context rules
+- [x] Plain-English intake: server route, strict validation, review step with marked values, and its tests
+- [ ] Plain-English intake tried with a real API key on at least 15 descriptions, results in PROMPTS.md
+- [x] Price page listing every model with its source
+- [ ] Savings engine with its tests, including no double counting (moved to Day 3)
 - [ ] First interview
 
 ## Day 3: Fri 18 Dec

@@ -6,16 +6,18 @@ COSTIQ helps developers, founders and engineering teams see what their LLM usage
 
 ## Status
 
-Last updated on Day 1, 16 December 2026.
+Last updated on Day 2, 17 December 2026.
 
 | Feature | Status |
 |---|---|
 | Landing page | Working |
 | Manual workload form: up to 10 lines, validation, saved in the browser | Working |
-| Current spend at list price | Working |
-| Sourced prices for 23 models and quality tiers for six tasks | Working |
+| Plain-English workload entry: Claude fills the form, you review marked values, then calculate | Built and tested with recorded replies; not yet run against the real API. Needs `AI_API_KEY`. Stays off on the live site until the shared spending cap exists |
+| Current cost per workload: tokens, input and output cost, month, year and per request, updating as you edit | Working |
+| Caching and batch discounts you already use, and long-context prices, in the current cost | Working |
+| Price page at `/models`: 23 models from six providers, each with its source | Working |
+| Quality tiers for six tasks | Working |
 | Savings from cheaper models, routing, caching, batch and commitment | Not built |
-| Plain-English workload entry | Interface only; not connected to AI |
 | Saved reports, email and public share links | Not built |
 | Deployment | Not deployed |
 
@@ -30,7 +32,9 @@ npm ci
 npm run dev
 ```
 
-Then open http://localhost:3000. No environment variables are needed yet.
+Then open http://localhost:3000. Everything except plain-English entry works without environment variables.
+
+To switch on plain-English entry, copy `.env.example` to `.env.local` and set `AI_API_KEY` to an Anthropic API key from https://platform.claude.com. Restart `npm run dev` after changing it. Each description costs well under one cent with the default model, and the server stops at $2 a day.
 
 | Command | What it does |
 |---|---|
@@ -43,22 +47,26 @@ Then open http://localhost:3000. No environment variables are needed yet.
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local`. Both values are used only on the server, and the app runs without them.
+Copy `.env.example` to `.env.local`. Every value is used only on the server, and the app runs without them. Never commit real values.
 
 | Name | Purpose |
 |---|---|
+| `AI_PROVIDER` | AI service for plain-English entry. Only `anthropic` is supported; this is the default |
+| `AI_API_KEY` | API key for that service. Without it, plain-English entry is switched off and says so |
+| `AI_MODEL` | Model ID, default `claude-haiku-5-5`. Must be an Anthropic model in the catalogue, so the budget can be priced |
 | `SUPABASE_URL` | Address of the Supabase project |
 | `SUPABASE_SECRET_KEY` | Server key for the database |
 
 ## Built with
 
-Next.js, React, TypeScript in strict mode, Tailwind CSS, Zod, Lucide icons, Vitest and Playwright. Supabase is planned for storage and Vercel for hosting.
+Next.js, React, TypeScript in strict mode, Tailwind CSS, Zod, Lucide icons, the Anthropic TypeScript SDK, Vitest and Playwright. Supabase is planned for storage and Vercel for hosting.
 
 ## Documents
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it fits together
 - [PRICING_SOURCES.md](PRICING_SOURCES.md): every price, its source and the date checked
 - [MODEL_TIERS.md](MODEL_TIERS.md): quality tiers and their evidence
+- [PROMPTS.md](PROMPTS.md): the plain-English entry prompt and its checks
 - [TESTS.md](TESTS.md): what the tests cover
 - [BUILD_LOG.md](BUILD_LOG.md): daily progress
 - [Requirements checklist](docs/REQUIREMENTS_CHECKLIST.md): what is done and what is left

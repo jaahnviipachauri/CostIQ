@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the app at the end of Day 1. Anything marked **planned** does not exist yet.
+This describes the app at the end of Day 2. Anything marked **planned** does not exist yet.
 
 ## Overview
 
@@ -8,14 +8,17 @@ COSTIQ is one Next.js app. Pages and server code live together, so there is one 
 
 ```mermaid
 flowchart LR
-  Visitor --> Form[Workload form]
-  Form --> Price[List-price calculation]
-  Catalogue[Price and tier catalogue] --> Form
+  Visitor --> Describe[Plain-English box]
+  Describe -->|POST /api/intake| Intake[Intake service]
+  Intake --> AI[Claude API]
+  Intake -->|checked fields| Form[Workload form]
+  Visitor --> Form
+  Form --> Engine[Cost engine]
+  Catalogue[Price and tier catalogue] --> Engine
+  Catalogue --> Prices[Price page]
   Catalogue --> Landing[Landing page]
-  Form -.-> Intake[Plain-English intake]
-  Intake -.-> AI[Claude API]
-  Form -.-> Engine[Savings engine]
-  Engine -.-> Report[Report]
+  Engine -.-> Savings[Savings engine]
+  Savings -.-> Report[Report]
   Report -.-> DB[(Supabase)]
   Report -.-> Email[Email]
 ```
@@ -29,7 +32,8 @@ Solid lines work today. Dotted lines are planned.
 | `src/app` | Pages, icons and API routes |
 | `src/components` | Interface parts, grouped by brand, layout, landing, workload and shared UI |
 | `src/lib/catalog` | Model prices, quality tiers and their sources |
-| `src/lib/engine` | Cost calculations |
+| `src/lib/engine` | Cost calculations. `price.ts` is the cost engine |
+| `src/lib/intake` | Plain-English entry: output schema, prompt, the service that runs the checks, and conversion to form lines |
 | `src/lib/workload` | Form rules and the server-side schema |
 | `src/lib/server` | Code that must never reach the browser |
 | `src/lib/brand.ts` | Name, wording, colours and logo shape |
@@ -38,11 +42,36 @@ Colours used by the pages are in `src/app/globals.css`. To rename the product, c
 
 ## What works today
 
-**Landing page.** It is built ahead of time as plain HTML. Only the mobile menu needs its own browser code. Its example prices are calculated from the catalogue, so they cannot drift from the sourced data.
+**Landing page and price page.** Both are built ahead of time as plain HTML. The price page at `/models` reads the catalogue directly, so it always shows the prices the engine uses, with each provider's source link and the date checked.
 
-**Workload form.** The form stores what was typed in the browser's local storage, including unfinished numbers. Saved data is checked on load and discarded if it no longer fits. Nothing is sent to the server.
+**Workload form.** The form stores what was typed in the browser's local storage, including unfinished numbers. Saved data is checked on load and discarded if it no longer fits. Nothing in the form is sent to the server.
 
-The form receives only the price fields it needs. This keeps the full catalogue and the Zod library out of the browser. The browser has its own light validation, and a test confirms that its output passes the stricter server schema.
+The form receives only the price fields it needs from the server, so the full catalogue and the Zod library stay out of the browser. The browser has its own light validation, and a test confirms that its output passes the stricter server schema.
+
+**Cost engine (`src/lib/engine/price.ts`).** Plain TypeScript functions, no AI. For one workload line:
+
+- monthly input tokens = requests × input tokens per request, and the same for output
+- input cost = monthly input tokens ÷ 1,000,000 × input price, and the same for output
+- monthly cost = input + output (+ cache storage where a provider charges for it); yearly = monthly × 12; per request = monthly ÷ requests
+
+The current cost includes caching and batch only where the person says they already use them. Caching follows each provider's rules: a prefix below the provider's minimum is never cached, the share of requests that find the cache warm is `1 - exp(-requests / (43,200 / lifetime in minutes))`, misses pay the write price and hits the read price. Batch discounts apply to the batchable share, and batched requests get cache prices only where the provider combines the two. Above a long-context threshold the higher price applies to the whole request, and cache prices rise by the same ratio. Values are kept at full precision and rounded only for display.
+
+After the first Calculate, the form re-prices on every edit. If a field becomes invalid, the totals are replaced by a note to fix it rather than showing a stale number.
+
+**Plain-English entry.** The flow, end to end:
+
+1. The visitor types or picks an example in the box at the top of `/workload` and chooses Analyse workload.
+2. The browser sends `POST /api/intake` with `{ "description": "..." }`.
+3. `src/app/api/intake/route.ts` reads `AI_PROVIDER`, `AI_API_KEY` and `AI_MODEL` through `src/lib/server/intake-env.ts`. Without a key, or on the live site before the shared spending cap exists, it answers `503 disabled` and the page says the box is switched off.
+4. `runIntake` in `src/lib/intake/service.ts` applies the checks in order: at least 10 and at most 2,000 characters, 10 descriptions per visitor per hour (keyed by a SHA-256 hash of the IP address), then a reservation of the worst-case cost against a $2 daily budget. Only then does it call the model, once, with a 12-second limit.
+5. `src/lib/server/anthropic-intake.ts` calls Claude through the Anthropic SDK with structured output, so the reply is JSON in the expected shape. The cost is worked out from the token counts the API reports and settled against the budget.
+6. `parseIntake` checks the reply again with a strict Zod schema (`src/lib/intake/schema.ts`): whole numbers in range, percentages from 0 to 100, models from the catalogue, a model that belongs to the stated provider, and no extra fields. Anything that fails is discarded. Missing values stay null.
+7. The browser turns each line into a form line (`src/lib/intake/to-form.ts`). Missing numbers stay blank, and preferences that were not mentioned get a cautious default. Each field is marked Inferred, Assumed or Missing. Nothing is priced until the visitor chooses Calculate, and a blank field blocks the calculation.
+8. The visitor can edit, reanalyse, undo back to what they had before, or ignore the box and use the form.
+
+The provider sits behind one function, `complete(description, signal)`, in the `IntakeDeps` interface. Supporting another provider means writing that function and allowing its name in `intake-env.ts`. The rest of the flow does not change.
+
+The rate limit and budget are kept in server memory for now (`src/lib/server/memory-limits.ts`). That protects one server process, which is fine locally but not on a host that runs several copies. This is why the live site keeps plain-English entry off until the database-backed versions exist.
 
 **Catalogue.** Prices live in one typed file with a source link and the date checked. `PRICING_SOURCES.md` and `MODEL_TIERS.md` are generated from it, and CI fails if they are out of date.
 
@@ -50,7 +79,7 @@ The form receives only the price fields it needs. This keeps the full catalogue 
 
 ## Planned
 
-**Savings engine (Day 2).** Plain functions will apply the savings in this order:
+**Savings engine (Day 3).** Plain functions will apply the savings in this order:
 
 1. cheaper model
 2. routing
@@ -58,9 +87,7 @@ The form receives only the price fields it needs. This keeps the full catalogue 
 4. batch
 5. Meterline's flat 20%, shown separately
 
-Each saving is the difference between the cost before and after that step. This means the savings add up to the total and nothing is counted twice. AI is not involved in any calculation.
-
-**Plain-English intake.** The server will send the description to Claude and ask for structured output. The result is validated with the same schema as the form. The visitor then reviews it, with guessed values marked, before anything is calculated. If it fails, the form still works.
+Each saving is the difference between consecutive results of the cost engine's `priceLine`. This means the savings add up to the total and nothing is counted twice. AI is not involved in any calculation.
 
 **Reports and leads.** Supabase will hold two tables, `reports` and `leads`. Email and company will be stored only in `leads`, so a public report cannot reveal them. Only the server will access the database, and row-level security will have no public access rules. No tables or Supabase project exist yet.
 
@@ -68,16 +95,18 @@ Each saving is the difference between the cost before and after that step. This 
 
 In place:
 
-- Server files import `server-only`, so the build fails if browser code uses them.
+- Server files import `server-only`, so the build fails if browser code uses them. The AI key is read only on the server, and a scan of the built browser files finds no key and no prompt text.
 - Database settings must both be present, and the address must use HTTPS outside local development.
 - `.env` files are ignored by Git.
+- Descriptions are limited to 2,000 characters in the box and on the server, and the request body is size-checked before it is read.
+- One AI attempt per description, stopped after 12 seconds. A timeout keeps the full reservation, because the provider may still charge.
+- AI replies are validated before anyone sees them, and the description is fenced so text inside it cannot close the fence.
+- 10 descriptions per visitor per hour and $2 a day for everyone, in server memory.
 
-Planned before any AI or database feature goes live:
+Planned before the AI or database features go live:
 
-- Descriptions limited to 2,000 characters on the server as well as in the form.
-- Hourly limits per IP address: 10 intakes, 5 leads and 20 reports.
-- A $2 daily AI budget shared by all visitors. If the budget cannot be checked, the AI call is refused.
+- The same hourly limits and daily budget in the database, so they hold across every server copy: 10 intakes, 5 leads and 20 reports per IP address per hour. If the budget cannot be checked, the AI call is refused.
 
 ## At 10,000 workloads a day
 
-Pages are served as static files and prices are calculated in the browser, so today's features need little server work. The main limits will be AI spend and database writes. The daily budget caps the first, and the form stays available once it is reached. This section will be updated with measurements when those features exist.
+Pages are served as static files and prices are calculated in the browser, so most of today's features need little server work. Each plain-English description is one short server call. The main limits will be AI spend and database writes. The daily budget caps the first, and the form stays available once it is reached. This section will be updated with measurements when those features exist.
