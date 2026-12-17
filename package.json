@@ -14,6 +14,7 @@
     "docs:pricing:check": "tsx scripts/generate-pricing-doc.ts --check"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@supabase/supabase-js": "^2.120.1",
     "lucide-react": "^1.93.0",
     "next": "16.5.2",
