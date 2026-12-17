@@ -11,7 +11,7 @@ export function MarkBadge({ mark }: { mark: FieldMark | undefined }) {
   const style = mark ? STYLES[mark] : undefined;
   if (!style) return null;
   return (
-    <span className={`rounded-full border px-2 py-px text-xs font-normal leading-5 ${style.className}`}>
+    <span className={`rounded-sm border px-2 py-px text-xs font-normal leading-5 ${style.className}`}>
       <span className="sr-only">, </span>
       {style.text}
     </span>

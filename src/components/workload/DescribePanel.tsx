@@ -67,7 +67,7 @@ export function DescribePanel({ available, text, busy, error, onTextChange, onAn
               type="submit"
               disabled={!available || busy}
               aria-describedby="describe-status"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-bg transition-colors hover:bg-accent-soft disabled:bg-surface disabled:text-text-soft"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-redline-hover disabled:border disabled:border-hairline disabled:bg-recessed disabled:text-ink-soft"
             >
               {busy && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
               {busy ? "Analysing…" : "Analyse workload"}

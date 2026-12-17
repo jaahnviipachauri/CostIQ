@@ -12,9 +12,9 @@ export const BRAND = {
 
 /** Matches the tokens in globals.css, for places CSS cannot reach. */
 export const BRAND_COLORS = {
-  background: "#0B0D0F",
-  text: "#F5F5F0",
-  accent: "#B8E6C1",
+  background: "#F6F2EA",
+  text: "#141413",
+  accent: "#C82A14",
 } as const;
 
 /** The mark on a 32-unit grid: an open C whose tail drops out as a smaller Q. */

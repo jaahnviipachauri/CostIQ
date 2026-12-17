@@ -257,7 +257,7 @@ export function WorkloadForm({ models, defaultModelId, intakeAvailable }: Worklo
               />
             ))}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button type="submit" className="min-h-12 rounded-md bg-accent px-5 font-medium text-bg transition-colors hover:bg-accent-soft">
+              <button type="submit" className="min-h-12 rounded-md bg-accent px-5 font-medium text-paper transition-colors hover:bg-redline-hover">
                 Calculate costs
               </button>
               <button

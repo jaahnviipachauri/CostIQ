@@ -39,7 +39,7 @@ export function ReviewBanner({ count, notes, busy, onEdit, onReanalyse, onCalcul
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" onClick={onCalculate} className="min-h-11 rounded-md bg-accent px-4 font-medium text-bg transition-colors hover:bg-accent-soft">
+        <button type="button" onClick={onCalculate} className="min-h-11 rounded-md bg-accent px-4 font-medium text-paper transition-colors hover:bg-redline-hover">
           Calculate costs
         </button>
         <button type="button" onClick={onEdit} className="min-h-11 rounded-md border border-control px-4 font-medium transition-colors hover:border-text">

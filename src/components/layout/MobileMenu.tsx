@@ -23,14 +23,14 @@ export function MobileMenu() {
         <Menu className="size-5 group-open:hidden" aria-hidden="true" />
         <X className="hidden size-5 group-open:block" aria-hidden="true" />
       </summary>
-      <nav aria-label="Main" className="absolute inset-x-0 top-full border-b border-line bg-bg px-5 pb-5 pt-2">
+      <nav aria-label="Main" className="absolute inset-x-0 top-full border-b border-hairline bg-paper px-5 pb-5 pt-2">
         {NAVIGATION.map((item) => (
-          <Link key={item.href} href={item.href} onClick={close} className="block border-b border-line py-3.5">
+          <Link key={item.href} href={item.href} onClick={close} className="block border-b border-rule py-3.5 font-mono text-sm">
             {item.label}
           </Link>
         ))}
         <Link href={ANALYSE_PATH} onClick={close} className="block pt-4 font-medium text-accent">
-          How much could I save?
+          New audit
         </Link>
       </nav>
     </details>
