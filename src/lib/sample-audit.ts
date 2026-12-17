@@ -1,5 +1,6 @@
 import { findModel } from "@/lib/catalog/models";
 import type { Model } from "@/lib/catalog/types";
+import { applyInOrder } from "@/lib/engine/levers";
 import { priceLine, type PriceConfig } from "@/lib/engine/price";
 
 /**
@@ -17,7 +18,12 @@ export const LEVERS: readonly { id: LeverId; label: string }[] = [
   { id: "batch", label: "Batch processing" },
 ];
 
-export const ALL_LEVERS: LeverState = { model: true, routing: true, caching: true, batch: true };
+export const ALL_LEVERS: LeverState = {
+  model: true,
+  routing: true,
+  caching: true,
+  batch: true,
+};
 
 export interface Scenario {
   id: string;
@@ -40,7 +46,8 @@ export interface Scenario {
 
 function model(id: string): Model {
   const found = findModel(id);
-  if (!found) throw new Error(`Sample uses a model that is not in the catalogue: ${id}`);
+  if (!found)
+    throw new Error(`Sample uses a model that is not in the catalogue: ${id}`);
   return found;
 }
 
@@ -120,18 +127,23 @@ function configFor(scenario: Scenario, on: LeverState): PriceConfig {
 }
 
 /** Monthly cost before and after the chosen levers, with each lever's saving measured in order. */
-export function auditSample(scenario: Scenario, levers: LeverState): SampleAudit {
-  const price = (on: LeverState) => priceLine(scenario, configFor(scenario, on));
-  const applied: LeverState = { model: false, routing: false, caching: false, batch: false };
-  const baseline = price(applied);
-  const steps: AuditStep[] = [];
-  let current = baseline;
-  for (const { id } of LEVERS) {
-    if (!levers[id]) continue;
-    applied[id] = true;
-    const next = price(applied);
-    steps.push({ lever: id, before: current, after: next, saving: current - next });
-    current = next;
-  }
-  return { baseline, final: current, steps };
+export function auditSample(
+  scenario: Scenario,
+  levers: LeverState,
+): SampleAudit {
+  const order = LEVERS.map(({ id }) => id).filter((id) => levers[id]);
+  const price = (applied: ReadonlySet<LeverId>) =>
+    priceLine(
+      scenario,
+      configFor(scenario, {
+        model: applied.has("model"),
+        routing: applied.has("routing"),
+        caching: applied.has("caching"),
+        batch: applied.has("batch"),
+      }),
+    );
+  const { baseline, final, steps } = applyInOrder(order, price, {
+    keepCostlier: true,
+  });
+  return { baseline, final, steps };
 }

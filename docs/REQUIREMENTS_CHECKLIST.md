@@ -21,13 +21,13 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 - [x] Plain-English intake: server route, strict validation, review step with marked values, and its tests
 - [ ] Plain-English intake tried with a real API key on at least 15 descriptions, results in PROMPTS.md
 - [x] Price page listing every model with its source
-- [ ] Savings engine with its tests, including no double counting (moved to Day 3)
+- [x] Savings engine with its tests, including no double counting (done on Day 3)
 - [ ] First interview
 
 ## Day 3: Fri 18 Dec
 
-- [ ] Results page: headline savings, reason per line, top three models, lever chart
-- [ ] Meterline offer above $1,000 a month; honest message below $50 with price-drop signup
+- [x] Results page: headline savings, reason per line, top three models, lever chart
+- [ ] Meterline offer above $1,000 a month; honest message below $50 with price-drop signup (offer and message done; signup needs the lead form)
 - [ ] First deployment
 - [ ] Second interview
 

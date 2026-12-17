@@ -74,8 +74,8 @@ export function SpendSummary({ rows, pendingFixes }: SpendSummaryProps) {
               </ul>
             )}
             <p className="mt-4 text-sm leading-relaxed text-text-soft">
-              List prices, with caching and batch discounts only where you said you use them. Cheaper options and savings
-              come next.
+              List prices, with caching and batch discounts only where you said you use them. Cheaper models and savings are
+              below the form.
             </p>
           </>
         ) : pendingFixes > 0 ? (

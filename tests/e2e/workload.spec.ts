@@ -217,3 +217,53 @@ test("the health check reports a missing database honestly", async ({ request })
   const response = await request.get("/api/health");
   expect(await response.json()).toEqual({ status: "ok", database: "not-configured" });
 });
+
+test.describe("optimisation dashboard", () => {
+  async function priceSupportBot(page: Page) {
+    await page.goto("/workload");
+    await expect(page.getByRole("heading", { name: "Where you could spend less" })).toHaveCount(0);
+    await fillLine(page, 1, ["50000", "1500", "400"]);
+    const line = page.getByRole("group", { name: "Workload 1", exact: true });
+    await line.getByLabel("Input that repeats every time").fill("60");
+    await line.getByLabel("Requests that can wait 24 hours").fill("20");
+    await calculate(page);
+    await expect(page.getByRole("heading", { name: "Where you could spend less" })).toBeVisible();
+  }
+
+  test("shows calculated savings that follow the chosen scenario", async ({ page }) => {
+    await priceSupportBot(page);
+    const overview = page.getByRole("region", { name: "Cost overview" }).or(page.locator('section[aria-labelledby="overview-title"]'));
+    // Claude Opus 5.5: 75M input × $4 + 20M output × $20 = $700 a month.
+    await expect(overview.getByText("$700", { exact: true })).toBeVisible();
+    await expect(overview.getByText("$8,400", { exact: true })).toBeVisible();
+
+    const optimised = overview.locator("div", { hasText: "Optimised monthly spend" }).locator("dd").first();
+    const balanced = await optimised.textContent();
+    await page.getByText("Conservative", { exact: true }).click();
+    await expect(optimised).not.toHaveText(balanced!);
+    await expect(page.getByText("Off in this scenario.").first()).toBeVisible();
+
+    await page.getByLabel("One-off cost to make the changes").fill("1000");
+    await expect(page.getByText(/pays back in about|never pays back/)).toBeVisible();
+  });
+
+  test("filters the model comparison and says when nothing matches", async ({ page }) => {
+    await priceSupportBot(page);
+    const table = page.getByRole("region", { name: /Monthly cost of/ });
+    await expect(table.getByRole("row", { name: /Claude Opus 5.5/ })).toBeVisible();
+    await page.getByLabel("Provider", { exact: true }).last().selectOption("OpenAI");
+    await expect(table.getByRole("row", { name: /Claude Haiku/ })).toHaveCount(0);
+    await expect(table.getByRole("row", { name: /GPT-6/ }).first()).toBeVisible();
+
+    // No Mistral model reaches the frontier tier for chat, so this filter leaves only the current model.
+    await page.getByRole("group", { name: "Workload 1", exact: true }).getByLabel("Must stay frontier").check();
+    await page.getByLabel("Provider", { exact: true }).last().selectOption("Mistral");
+    await expect(page.getByText("No other model matches these filters.")).toBeVisible();
+    await page.getByRole("button", { name: "Show every model" }).click();
+    await expect(table.getByRole("row", { name: /Mistral Large/ })).toBeVisible();
+    await page.getByLabel("Provider", { exact: true }).last().selectOption("all");
+
+    await expect(page.getByText(/Provisional|Benchmark match/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "How these numbers were made" })).toBeVisible();
+  });
+});

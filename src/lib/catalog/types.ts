@@ -54,6 +54,8 @@ export interface TierPlacement {
   evidence: string;
   sourceUrl: string;
   judgment?: string;
+  /** The model's score on the task's benchmark, when one is published. Same scale for every model on that task. */
+  score?: number;
 }
 
 export type TierTable = Record<TaskType, Partial<Record<string, TierPlacement>>>;

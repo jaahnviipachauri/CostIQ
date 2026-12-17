@@ -17,7 +17,12 @@ Last updated on Day 2, 17 December 2026.
 | Caching and batch discounts you already use, and long-context prices, in the current cost | Working |
 | Price page at `/models`: 23 models from six providers, each with its source | Working |
 | Quality tiers for six tasks | Working |
-| Savings from cheaper models, routing, caching, batch and commitment | Not built |
+| Model comparison: your workload priced on every model, with monthly and yearly cost, per-request cost and savings, filtered by provider and quality setting | Working |
+| Quality-aware suggestions: up to three cheaper models per workload that have benchmark evidence for the task and fit your quality setting, each with reasons, trade-offs and a Provisional or Benchmark match label | Working |
+| Savings simulation: model switch, routing, caching, batch and token reduction applied in a fixed order with no double counting, in Conservative, Balanced and Aggressive scenarios with editable assumptions and an optional payback period | Working |
+| Results dashboard: cost overview, waterfall chart, strategy panels, model comparison and a section listing sources and assumptions | Working |
+| Meterline's 20% offer above $1,000 a month and an honest note below $50, shown apart from the savings | Working. The contact form and the price-drop signup are not built |
+| Committed-capacity discounts | Not included: the catalogue holds no verified committed-use prices |
 | Saved reports, email and public share links | Not built |
 | Deployment | Not deployed |
 

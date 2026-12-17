@@ -77,17 +77,17 @@ The rate limit and budget are kept in server memory for now (`src/lib/server/mem
 
 **Health check.** `GET /api/health` reports whether the app is up and whether the database is configured. It does not test the database connection.
 
+**Savings engine.** Everything lives in `src/lib/optimise/` as plain functions with no React. The workload page builds the optimiser's catalogue on the server (`catalogueFromCatalog`: prices, each model's tier placement and benchmark score per task, and the benchmark behind each task) and passes it to the browser, which recalculates instantly when a scenario or assumption changes. No AI is involved in any calculation.
+
+1. **Model comparison** (`compare.ts`). `compareModels` prices the line on every catalogue model with the cost engine's `currentCost`, keeping the caching and batch the line already uses, and returns monthly input, output and total cost, yearly cost, cost per request, the difference and the saving as a share. Models with a missing or invalid price are left out and named. Each candidate is labelled: within the quality setting, below it, not recommended (no usable benchmark result, below the floor, or being shut down) or too long for its context window. Rows are ordered by that label, then by cost.
+2. **Recommendations** (`recommend.ts`). Up to three cheaper models that are within the quality setting, cheapest first. "Must stay frontier" allows tier 1, "Good enough" tiers 1 and 2, "Cheapest that works" any tier above the floor, as in MODEL_TIERS.md. Each suggestion gives the saving, the reason, trade-offs (a lower benchmark score than the current model, another provider, a smaller context window, missing caching or batch the line relies on) and a confidence label. **Benchmark match** means it scores at least as well as the current model on the task's benchmark. **Provisional** means it scores lower, or the current model has no score. Every suggestion still says to test it on real prompts. The six task types stay as they were in Day 2 (support and general chat count as chat, extraction as classification).
+3. **Strategies and simulation** (`simulate.ts`). Five strategies, always in this order: model switch, routing, caching, batch, token reduction. Each has an eligibility check that says why it does or does not apply: caching needs a repeated prefix, a published cache price and a prefix above the model's minimum; batch needs a batchable share and a published batch price; strategies already in use are already in today's cost. Eligible strategies go through `applyInOrder` (`src/lib/engine/levers.ts`), which prices the whole configuration after each one with `priceLine`. A saving is the difference between consecutive prices, so the savings add up exactly to current minus optimised and nothing is counted twice. A strategy that would raise the cost (for example a cache that is mostly written and rarely read) is left out and reported. Routing sends a stated share of simple requests to the cheapest model one tier below the quality setting. Token reduction trims input and output by stated percentages. Both are assumptions, labelled as such.
+4. **Scenarios.** Conservative switches only to a benchmark match and uses no routing or trimming. Balanced switches to the best model the quality setting allows and assumes 20% routed and 10% less input. Aggressive assumes 40% routed, 20% less input and 15% shorter answers. These are inputs, not savings percentages: every figure is calculated from the workload and prices, and the visitor can change the percentages.
+5. **Totals.** Monthly saving = current − optimised; annual = monthly × 12; share = monthly saving ÷ current; payback months = one-off cost ÷ monthly saving, only when the visitor enters a cost. Committed capacity is not included, because the catalogue holds no verified committed-use prices. Meterline's 20% is shown in its own panel above $1,000 a month and never added to the savings.
+
+**Results dashboard.** `src/components/results/` renders, in order: the cost overview, the Meterline or small-bill note, the scenario simulator, a waterfall chart from current to optimised cost, one panel per strategy (saving, applicability per workload, difficulty, what it rests on, evidence type), the model comparison (top suggestions, then a table filtered by provider and quality setting) and a section listing price sources, benchmarks, assumptions, what needs testing and the formulas. It appears below the form after Calculate and follows every edit.
+
 ## Planned
-
-**Savings engine (Day 3).** Plain functions will apply the savings in this order:
-
-1. cheaper model
-2. routing
-3. caching
-4. batch
-5. Meterline's flat 20%, shown separately
-
-Each saving is the difference between consecutive results of the cost engine's `priceLine`. This means the savings add up to the total and nothing is counted twice. AI is not involved in any calculation.
 
 **Reports and leads.** Supabase will hold two tables, `reports` and `leads`. Email and company will be stored only in `leads`, so a public report cannot reveal them. Only the server will access the database, and row-level security will have no public access rules. No tables or Supabase project exist yet.
 

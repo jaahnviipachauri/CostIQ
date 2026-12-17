@@ -144,6 +144,7 @@ function place(model: Model, rule: TaskRule): TierPlacement {
     recommendable: score >= rule.floor,
     evidence: `${rule.benchmark}: ${shown} at ${setting}.`,
     sourceUrl: rule.url,
+    score,
     ...(capped ? { judgment: MAX_SETTING_CAP } : {}),
   };
 }

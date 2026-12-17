@@ -4,11 +4,13 @@ import { Container } from "@/components/ui/Container";
 import type { ModelOption } from "@/components/workload/types";
 import { WorkloadForm } from "@/components/workload/WorkloadForm";
 import { MODELS } from "@/lib/catalog/models";
+import { catalogueFromCatalog } from "@/lib/optimise/catalogue";
 import { readIntakeEnv } from "@/lib/server/intake-env";
 
 export const metadata: Metadata = {
   title: "Analyse your AI workload",
-  description: "Describe your AI workload or enter your models, request volumes and token counts to see what you spend each month.",
+  description:
+    "Describe your AI workload or enter your models, request volumes and token counts to see what you spend each month.",
 };
 
 const DEFAULT_MODEL_ID = "claude-opus-5-5";
@@ -31,16 +33,19 @@ export default function WorkloadPage() {
   return (
     <Container className="py-8 sm:py-10">
       <StepBar />
-      <h1 className="mt-8 font-serif text-4xl leading-tight sm:text-5xl">Let&rsquo;s understand your AI workload.</h1>
+      <h1 className="mt-8 font-serif text-4xl leading-tight sm:text-5xl">
+        Let&rsquo;s understand your AI workload.
+      </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-soft">
-        Tell us what you&rsquo;re running. We&rsquo;ll identify where your money is going. Form entries stay in this
-        browser.
+        Tell us what you&rsquo;re running. We&rsquo;ll show where your money
+        goes and where you could spend less. Form entries stay in this browser.
       </p>
       <div className="mt-10">
         <WorkloadForm
           models={OPTIONS}
           defaultModelId={DEFAULT_MODEL_ID}
           intakeAvailable={readIntakeEnv().state === "ready"}
+          catalogue={catalogueFromCatalog()}
         />
       </div>
     </Container>
