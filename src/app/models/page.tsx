@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 const money = (value: number) =>
   `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: value < 0.1 ? 4 : 3 })}`;
 
-const tokens = (value: number) => (value >= 1_000_000 ? `${value / 1_000_000}M` : `${Math.round(value / 1_000)}K`);
+/** 1,047,576 becomes 1.05M and 128,000 becomes 128K. The exact figure is in PRICING_SOURCES.md. */
+const tokens = (value: number) =>
+  value >= 1_000_000 ? `${Number((value / 1_000_000).toFixed(2))}M` : `${Math.round(value / 1_000)}K`;
 
 function notes(model: Model): string[] {
   const list: string[] = [];
@@ -81,10 +83,10 @@ export default function ModelsPage() {
                       <td className="px-4 py-3 text-right font-mono">{money(model.inputPerM)}</td>
                       <td className="px-4 py-3 text-right font-mono">{money(model.outputPerM)}</td>
                       <td className="px-4 py-3 text-right font-mono">{model.cache ? money(model.cache.readPerM) : "–"}</td>
-                      <td className="px-4 py-3 text-right font-mono">
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono">
                         {model.batch ? `${Math.round(model.batch.discount * 100)}% off` : "–"}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono">{tokens(model.contextTokens)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono">{tokens(model.contextTokens)}</td>
                       <td className="max-w-xs px-4 py-3 text-sm leading-relaxed text-text-soft">
                         {notes(model).map((note) => (
                           <span key={note} className="block">{note}</span>
