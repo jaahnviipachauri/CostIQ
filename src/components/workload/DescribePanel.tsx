@@ -1,37 +1,102 @@
 "use client";
 
-import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/workload/limits";
 
-const EXAMPLE =
-  "We run a support chatbot on GPT-4.1 with 50,000 requests a month, about 2,000 input tokens and 500 output tokens each. We also summarise 200,000 tickets every night.";
+export const EXAMPLES = [
+  {
+    title: "Support chatbot",
+    text: "I run a customer support chatbot for an e-commerce website. It receives around 50,000 requests every month. Each request uses approximately 1,500 input tokens and generates 400 output tokens. I currently use GPT-6.1 Terra.",
+  },
+  {
+    title: "Nightly summaries",
+    text: "Every night we summarise about 200,000 support tickets with Claude Sonnet 5.5. A ticket is around 3,000 tokens and each summary is about 250 tokens. None of it is urgent.",
+  },
+  {
+    title: "Coding assistant",
+    text: "Our coding assistant runs on Claude Opus 5.5 and handles 8,000 requests a day. Every request starts with the same 6,000-token system prompt, plus about 2,000 tokens of code, and returns roughly 800 tokens. It has to stay top quality.",
+  },
+] as const;
 
-export function DescribePanel() {
-  const [text, setText] = useState("");
+interface DescribePanelProps {
+  available: boolean;
+  text: string;
+  busy: boolean;
+  error: string | null;
+  onTextChange(text: string): void;
+  onAnalyse(): void;
+}
+
+export function DescribePanel({ available, text, busy, error, onTextChange, onAnalyse }: DescribePanelProps) {
+  const status = available
+    ? "We send this text to our server and to Anthropic's Claude to fill in the form. We do not store it."
+    : "Plain-English entry needs an AI key on the server, and this copy of COSTIQ does not have one. Fill in the form below instead.";
   return (
-    <section aria-labelledby="describe-title" className="rounded-lg border border-line p-5 sm:p-6">
-      <h2 id="describe-title" className="font-medium">Describe it in plain English</h2>
-      <p id="describe-status" className="mt-2 text-sm leading-relaxed text-warning">
-        Not connected yet. For now, please use the form.
-      </p>
-      <label htmlFor="description" className="sr-only">Workload description</label>
-      <textarea
-        id="description"
-        rows={6}
-        maxLength={MAX_DESCRIPTION_LENGTH}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        placeholder={EXAMPLE}
-        aria-describedby="describe-status describe-count"
-        className="mt-4 w-full resize-y rounded-md border border-control bg-bg p-3 text-[0.9375rem] leading-relaxed placeholder:text-text-soft"
-      />
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <p id="describe-count" className="font-mono text-sm text-text-soft">
-          {text.length.toLocaleString("en-US")} / {MAX_DESCRIPTION_LENGTH.toLocaleString("en-US")}
-        </p>
-        <button type="button" disabled className="min-h-11 rounded-md border border-line px-4 text-text-soft">
-          Fill in the form
-        </button>
+    <section aria-labelledby="describe-title" className="rounded-lg border border-line bg-bg-raised p-5 sm:p-6">
+      <div className="grid gap-6 lg:grid-cols-[1fr_17rem] lg:gap-8">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (available && !busy) onAnalyse();
+          }}
+        >
+          <h2 id="describe-title" className="text-xl font-semibold tracking-tight">Describe your AI workload.</h2>
+          <p className="mt-2 max-w-prose leading-relaxed text-text-soft">
+            Say which model you use, how many requests you send and how long they are. We turn it into the form below for
+            you to check. Nothing is calculated until you confirm.
+          </p>
+          <label htmlFor="description" className="sr-only">Workload description</label>
+          <textarea
+            id="description"
+            rows={6}
+            maxLength={MAX_DESCRIPTION_LENGTH}
+            value={text}
+            onChange={(event) => onTextChange(event.target.value)}
+            placeholder={EXAMPLES[0].text}
+            aria-describedby="describe-status describe-count"
+            aria-invalid={error ? true : undefined}
+            disabled={busy}
+            className="mt-4 w-full resize-y rounded-md border border-control bg-bg p-3 text-[0.9375rem] leading-relaxed placeholder:text-text-soft aria-invalid:border-error disabled:opacity-60"
+          />
+          <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p id="describe-count" className="font-mono text-sm text-text-soft">
+              {text.length.toLocaleString("en-US")} / {MAX_DESCRIPTION_LENGTH.toLocaleString("en-US")}
+            </p>
+            <button
+              type="submit"
+              disabled={!available || busy}
+              aria-describedby="describe-status"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-bg transition-colors hover:bg-accent-soft disabled:bg-surface disabled:text-text-soft"
+            >
+              {busy && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+              {busy ? "Analysing…" : "Analyse workload"}
+            </button>
+          </div>
+          <p id="describe-status" className={`mt-3 text-sm leading-relaxed ${available ? "text-text-soft" : "text-warning"}`}>
+            {status}
+          </p>
+          <p role="alert" className="text-[0.9375rem] leading-relaxed text-error empty:hidden">{error}</p>
+        </form>
+
+        <div>
+          <h3 className="text-sm font-medium text-text-soft">Try an example</h3>
+          <ul className="mt-3 space-y-2">
+            {EXAMPLES.map((example) => (
+              <li key={example.title}>
+                <button
+                  type="button"
+                  onClick={() => onTextChange(example.text)}
+                  disabled={busy}
+                  className="w-full rounded-md border border-line px-3 py-2.5 text-left transition-colors hover:border-control disabled:opacity-60"
+                >
+                  <span className="block text-[0.9375rem] font-medium">{example.title}</span>
+                  <span className="mt-0.5 line-clamp-2 text-sm text-text-soft">{example.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

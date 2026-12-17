@@ -3,6 +3,8 @@ interface FieldProps {
   label: string;
   hint?: string;
   error?: string;
+  /** Shown after the label text and read with it, such as a mark saying where a value came from. */
+  badge?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -15,10 +17,13 @@ export function describedBy({ id, hint, error }: Pick<FieldProps, "id" | "hint" 
   return { id, "aria-invalid": error ? true : undefined, "aria-describedby": ids || undefined };
 }
 
-export function Field({ id, label, hint, error, children }: FieldProps) {
+export function Field({ id, label, hint, error, badge, children }: FieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[0.9375rem] font-medium">{label}</label>
+      <label htmlFor={id} className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] font-medium">
+        {label}
+        {badge}
+      </label>
       {children}
       {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-error">{error}</p>}
       {hint && <p id={`${id}-hint`} className="mt-1.5 text-sm text-text-soft">{hint}</p>}

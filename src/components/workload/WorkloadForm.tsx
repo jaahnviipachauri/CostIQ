@@ -2,143 +2,285 @@
 
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { listCost } from "@/lib/engine/list-price";
-import { emptyLine, validateLine, type FieldErrors, type FormLine } from "@/lib/workload/form";
+import { canServe, currentCost } from "@/lib/engine/price";
+import type { IntakeLine } from "@/lib/intake/schema";
+import type { IntakeResult } from "@/lib/intake/service";
+import { toFormLine } from "@/lib/intake/to-form";
+import { emptyLine, validateLine, type FieldErrors, type FormLine, type MarkableField } from "@/lib/workload/form";
 import { MAX_LINES } from "@/lib/workload/limits";
+import { CostBreakdown } from "./CostBreakdown";
 import { DescribePanel } from "./DescribePanel";
+import { INTAKE_MESSAGES, type IntakeProblem } from "./intake-messages";
 import { LineEditor } from "./LineEditor";
-import { SpendSummary, type SpendLine } from "./SpendSummary";
+import { ReviewBanner } from "./ReviewBanner";
+import { SpendSummary, type CostRow } from "./SpendSummary";
 import type { ModelOption } from "./types";
 import { useWorkloadDraft } from "./useWorkloadDraft";
 
 /** Waits for React to render before moving focus to a new or remaining control. */
-function focusSoon(id: string): void {
-  requestAnimationFrame(() => document.getElementById(id)?.focus());
+function focusSoon(id: string, scroll = true): void {
+  requestAnimationFrame(() => {
+    const element = document.getElementById(id);
+    element?.focus({ preventScroll: !scroll });
+    if (scroll) element?.scrollIntoView({ block: "center" });
+  });
 }
 
-function priceLine(form: FormLine, position: number, model: ModelOption): SpendLine | FieldErrors {
+/** The element id each field's control uses inside LineEditor. */
+const CONTROL_ID: Partial<Record<keyof FormLine, string>> = { modelId: "model" };
+const FIELD_ORDER: (keyof FormLine)[] = [
+  "modelId",
+  "requestsPerMonth",
+  "inputTokens",
+  "outputTokens",
+  "repeatedPrefixPercent",
+  "batchablePercent",
+  "label",
+];
+const controlId = (lineId: string, field: keyof FormLine) => `${lineId}-${CONTROL_ID[field] ?? field}`;
+
+type Evaluation = { ok: true; row: CostRow } | { ok: false; errors: FieldErrors };
+
+function evaluate(form: FormLine, position: number, model: ModelOption | undefined): Evaluation {
   const result = validateLine(form);
-  if (!result.ok) return result.errors;
+  if (!result.ok) return result;
+  if (!model) return { ok: false, errors: { modelId: "Choose the model you use." } };
   const { line } = result;
-  if (line.inputTokens + line.outputTokens > model.contextTokens) {
-    return { inputTokens: `${model.name} holds ${model.contextTokens.toLocaleString("en-US")} tokens per request, input and output together.` };
+  if (!canServe(line, model)) {
+    return {
+      ok: false,
+      errors: {
+        inputTokens: `${model.name} holds ${model.contextTokens.toLocaleString("en-US")} tokens per request, input and output together.`,
+      },
+    };
   }
   return {
-    id: line.id,
-    name: line.label ?? `Workload ${position}`,
-    modelName: model.name,
-    monthlyCost: listCost(model, line),
+    ok: true,
+    row: {
+      id: line.id,
+      name: line.label ?? `Workload ${position}`,
+      modelName: `${model.provider} ${model.name}`,
+      requestsPerMonth: line.requestsPerMonth,
+      cost: currentCost(line, model),
+    },
   };
 }
 
-const isPriced = (value: SpendLine | FieldErrors): value is SpendLine => "monthlyCost" in value;
+function isIntakeResult(value: unknown): value is IntakeResult {
+  if (typeof value !== "object" || value === null || !("ok" in value)) return false;
+  return value.ok === true ? Array.isArray((value as { lines?: unknown }).lines) : typeof (value as { reason?: unknown }).reason === "string";
+}
 
-export function WorkloadForm({ models, defaultModelId }: { models: ModelOption[]; defaultModelId: string }) {
+interface Review {
+  count: number;
+  notes: string[];
+  previous: FormLine[];
+}
+
+interface WorkloadFormProps {
+  models: ModelOption[];
+  defaultModelId: string;
+  intakeAvailable: boolean;
+}
+
+export function WorkloadForm({ models, defaultModelId, intakeAvailable }: WorkloadFormProps) {
   const modelsById = useMemo(() => new Map(models.map((model) => [model.id, model])), [models]);
   const modelIds = useMemo(() => new Set(modelsById.keys()), [modelsById]);
   const [lines, setLines] = useWorkloadDraft(modelIds, defaultModelId);
-  const [errors, setErrors] = useState<Record<string, FieldErrors>>({});
-  const [spend, setSpend] = useState<SpendLine[] | null>(null);
-  const errorCount = Object.values(errors).reduce((total, line) => total + Object.keys(line).length, 0);
+  /** Totals and errors show after the first Calculate, then follow every edit. */
+  const [calculated, setCalculated] = useState(false);
+  const [description, setDescription] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<IntakeProblem | null>(null);
+  const [review, setReview] = useState<Review | null>(null);
 
-  const replaceLines = (next: FormLine[]) => {
-    setLines(next);
-    setSpend(null);
-  };
+  const evaluations = useMemo(
+    () => lines.map((line, index) => evaluate(line, index + 1, modelsById.get(line.modelId))),
+    [lines, modelsById],
+  );
+  const errors: Record<string, FieldErrors> = {};
+  if (calculated) {
+    evaluations.forEach((evaluation, index) => {
+      if (!evaluation.ok) errors[lines[index]!.id] = evaluation.errors;
+    });
+  }
+  const errorCount = Object.values(errors).reduce((total, line) => total + Object.keys(line).length, 0);
+  const rows = calculated && errorCount === 0 ? evaluations.flatMap((evaluation) => (evaluation.ok ? [evaluation.row] : [])) : null;
 
   const changeLine = (id: string, change: Partial<FormLine>) => {
-    replaceLines(lines.map((line) => (line.id === id ? { ...line, ...change } : line)));
-    setErrors((previous) => {
-      const remaining = { ...previous[id] };
-      for (const field of Object.keys(change)) delete remaining[field as keyof FormLine];
-      return { ...previous, [id]: remaining };
-    });
+    setLines(
+      lines.map((line) => {
+        if (line.id !== id) return line;
+        const next = { ...line, ...change };
+        if (line.marks) {
+          const marks = { ...line.marks };
+          for (const field of Object.keys(change)) delete marks[field as keyof typeof marks];
+          next.marks = Object.keys(marks).length > 0 ? marks : undefined;
+        }
+        return next;
+      }),
+    );
   };
 
   const addLine = (copyOf?: FormLine) => {
     const id = `line-${crypto.randomUUID()}`;
     const next = copyOf ? { ...copyOf, id } : emptyLine(id, defaultModelId);
     const usesCaching = copyOf?.usesCaching ?? modelsById.get(defaultModelId)?.cachesAutomatically ?? false;
-    replaceLines([...lines, { ...next, usesCaching }]);
+    setLines([...lines, { ...next, usesCaching }]);
     focusSoon(`${id}-provider`);
   };
 
   const removeLine = (id: string) => {
-    replaceLines(lines.filter((line) => line.id !== id));
-    setErrors((previous) => ({ ...previous, [id]: {} }));
+    setLines(lines.filter((line) => line.id !== id));
     focusSoon("add-workload");
   };
 
-  const calculate = () => {
-    const found: Record<string, FieldErrors> = {};
-    const priced: SpendLine[] = [];
-    lines.forEach((line, index) => {
-      const model = modelsById.get(line.modelId);
-      if (!model) return;
-      const outcome = priceLine(line, index + 1, model);
-      if (isPriced(outcome)) priced.push(outcome);
-      else found[line.id] = outcome;
-    });
-    setErrors(found);
-    setSpend(priced.length === lines.length ? priced : null);
+  const firstProblemField = (): string | null => {
+    for (const [index, evaluation] of evaluations.entries()) {
+      if (evaluation.ok) continue;
+      const field = FIELD_ORDER.find((name) => evaluation.errors[name]);
+      if (field) return controlId(lines[index]!.id, field);
+    }
+    return null;
+  };
 
-    const firstInvalid = lines.find((line) => found[line.id]);
-    if (firstInvalid) {
-      const order: (keyof FormLine)[] = ["requestsPerMonth", "inputTokens", "outputTokens", "repeatedPrefixPercent", "batchablePercent", "label"];
-      const field = order.find((name) => found[firstInvalid.id]?.[name]);
-      if (field) focusSoon(`${firstInvalid.id}-${field}`);
+  const calculate = () => {
+    setCalculated(true);
+    const invalid = firstProblemField();
+    if (invalid) {
+      focusSoon(invalid);
     } else {
+      setReview(null);
       requestAnimationFrame(() => document.getElementById("spend-title")?.scrollIntoView({ block: "center" }));
     }
   };
 
+  const analyse = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description }),
+      });
+      const result: unknown = await response.json().catch(() => null);
+      if (!isIntakeResult(result)) {
+        setProblem(response.ok ? "invalid" : "provider");
+        return;
+      }
+      if (!result.ok) {
+        setProblem(result.reason in INTAKE_MESSAGES ? result.reason : "provider");
+        return;
+      }
+      const filled = result.lines.map((line: IntakeLine) => toFormLine(line, `line-${crypto.randomUUID()}`, models));
+      setReview({ count: filled.length, notes: result.notes, previous: review?.previous ?? lines });
+      setLines(filled);
+      setCalculated(false);
+      focusSoon("review-title");
+    } catch {
+      setProblem("network");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Goes to the first value that must be filled in, or else to the top of the first workload. */
+  const editReviewed = () => {
+    for (const line of lines) {
+      const field = FIELD_ORDER.find((name) => line.marks?.[name as MarkableField] === "missing");
+      if (field) return focusSoon(controlId(line.id, field));
+    }
+    focusSoon(`${lines[0]!.id}-provider`);
+  };
+
+  const undoReview = () => {
+    if (!review) return;
+    setLines(review.previous);
+    setReview(null);
+    setCalculated(false);
+    focusSoon("description");
+  };
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          calculate();
+    <div className="space-y-8">
+      <DescribePanel
+        available={intakeAvailable}
+        text={description}
+        busy={busy}
+        error={problem ? INTAKE_MESSAGES[problem] : null}
+        onTextChange={(text) => {
+          setDescription(text);
+          setProblem(null);
         }}
-        className="min-w-0 space-y-6"
-      >
-        {lines.map((line, index) => (
-          <LineEditor
-            key={line.id}
-            line={line}
-            position={index + 1}
-            models={models}
-            errors={errors[line.id] ?? {}}
-            canRemove={lines.length > 1}
-            canAdd={lines.length < MAX_LINES}
-            onChange={(change) => changeLine(line.id, change)}
-            onDuplicate={() => addLine(line)}
-            onRemove={() => removeLine(line.id)}
-          />
-        ))}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="submit" className="min-h-12 rounded-md bg-accent px-5 font-medium text-bg transition-colors hover:bg-accent-soft">
-            Calculate current spend
-          </button>
-          <button
-            id="add-workload"
-            type="button"
-            onClick={() => addLine()}
-            disabled={lines.length >= MAX_LINES}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-control px-5 font-medium transition-colors hover:border-text disabled:opacity-40"
+        onAnalyse={analyse}
+      />
+
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
+        <div className="min-w-0 space-y-6">
+          {review ? (
+            <ReviewBanner
+              count={review.count}
+              notes={review.notes}
+              busy={busy}
+              onEdit={editReviewed}
+              onReanalyse={() => {
+                focusSoon("description");
+                void analyse();
+              }}
+              onCalculate={calculate}
+              onUndo={undoReview}
+            />
+          ) : (
+            <h2 className="text-xl font-semibold tracking-tight">Or enter the details yourself</h2>
+          )}
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              calculate();
+            }}
+            className="space-y-6"
           >
-            <Plus className="size-4" aria-hidden="true" />
-            Add another workload
-          </button>
+            {lines.map((line, index) => (
+              <LineEditor
+                key={line.id}
+                line={line}
+                position={index + 1}
+                models={models}
+                errors={errors[line.id] ?? {}}
+                canRemove={lines.length > 1}
+                canAdd={lines.length < MAX_LINES}
+                onChange={(change) => changeLine(line.id, change)}
+                onDuplicate={() => addLine(line)}
+                onRemove={() => removeLine(line.id)}
+              />
+            ))}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <button type="submit" className="min-h-12 rounded-md bg-accent px-5 font-medium text-bg transition-colors hover:bg-accent-soft">
+                Calculate costs
+              </button>
+              <button
+                id="add-workload"
+                type="button"
+                onClick={() => addLine()}
+                disabled={lines.length >= MAX_LINES}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-control px-5 font-medium transition-colors hover:border-text disabled:opacity-40"
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                Add another workload
+              </button>
+            </div>
+            <p role="status" className="min-h-6 text-[0.9375rem] text-error">
+              {errorCount > 0 && `${errorCount} ${errorCount === 1 ? "field needs" : "fields need"} a correction.`}
+            </p>
+          </form>
+          {rows && <CostBreakdown rows={rows} />}
         </div>
-        <p role="status" className="min-h-6 text-[0.9375rem] text-error">
-          {errorCount > 0 && `${errorCount} ${errorCount === 1 ? "field needs" : "fields need"} a correction.`}
-        </p>
-      </form>
-      <aside className="space-y-6 lg:sticky lg:top-24">
-        <SpendSummary lines={spend} />
-        <DescribePanel />
-      </aside>
+        <aside className="lg:sticky lg:top-24">
+          <SpendSummary rows={rows} pendingFixes={errorCount} />
+        </aside>
+      </div>
     </div>
   );
 }

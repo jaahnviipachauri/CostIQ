@@ -7,7 +7,36 @@ async function fillLine(page: Page, position: number, values: [requests: string,
   await line.getByLabel("Average output per request").fill(values[2]);
 }
 
-const calculate = (page: Page) => page.getByRole("button", { name: "Calculate current spend" }).click();
+const calculate = (page: Page) => page.getByRole("button", { name: "Calculate costs" }).last().click();
+
+/** The brief's example as the server returns it, with the input tokens left out. */
+const extracted = {
+  ok: true,
+  lines: [
+    {
+      name: "Support chatbot",
+      summary: "Customer support chatbot for an e-commerce site",
+      provider: "OpenAI",
+      modelId: "gpt-6.1-terra",
+      requestsPerMonth: 50_000,
+      inputTokens: null,
+      outputTokens: 400,
+      task: "chat",
+      quality: null,
+      repeatedPrefixPercent: null,
+      batchablePercent: null,
+      inferred: ["task"],
+    },
+  ],
+  notes: ["You did not say how many input tokens each request uses."],
+};
+
+async function mockIntake(page: Page, status: number, body: unknown, delayMs = 0) {
+  await page.route("**/api/intake", async (route) => {
+    if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    await route.fulfill({ status, json: body });
+  });
+}
 
 let problems: string[];
 
@@ -52,24 +81,98 @@ test("a visitor goes from the landing page to a saved, priced workload", async (
   await expect(page.getByRole("button", { name: "Remove Workload 1" })).toBeDisabled();
 });
 
-test("changing an input clears the old total", async ({ page }) => {
+test("editing an input updates the total straight away", async ({ page }) => {
   await page.goto("/workload");
   await fillLine(page, 1, ["50k", "2000", "500"]);
   await calculate(page);
-  await expect(page.getByText("$900", { exact: true }).first()).toBeVisible();
+  const summary = page.getByRole("region", { name: "Your current spend" });
+  await expect(summary.getByText("$900", { exact: true })).toBeVisible();
   await page.getByLabel("Requests per month").fill("60k");
-  await expect(page.getByText("$900", { exact: true })).toHaveCount(0);
+  // 120M input tokens at $4 plus 30M output tokens at $20.
+  await expect(summary.getByText("$1,080", { exact: true })).toBeVisible();
+  await page.getByLabel("Requests per month").fill("");
+  await expect(summary.getByText("Fix the highlighted field")).toBeVisible();
 });
 
-test("the plain-English box says it is not connected", async ({ page }) => {
+test("a description becomes reviewed form fields before any cost is shown", async ({ page }) => {
+  await mockIntake(page, 200, extracted, 400);
   await page.goto("/workload");
-  await page.getByLabel("Workload description").fill("We run a chatbot");
-  await expect(page.getByText("16 / 2,000")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Fill in the form" })).toBeDisabled();
-  await expect(page.getByText("Not connected yet.")).toBeVisible();
+  await page.getByRole("button", { name: /^Support chatbot/ }).click();
+  await expect(page.getByLabel("Workload description")).toHaveValue(/50,000 requests every month/);
+  await page.getByRole("button", { name: "Analyse workload" }).click();
+  await expect(page.getByRole("button", { name: "Analysing…" })).toBeDisabled();
+
+  await expect(page.getByRole("heading", { name: "Check what we filled in" })).toBeFocused();
+  await expect(page.getByText("You did not say how many input tokens each request uses.")).toBeVisible();
+  const line = page.getByRole("group", { name: "Support chatbot" });
+  await expect(line.getByLabel("Model")).toHaveValue("gpt-6.1-terra");
+  await expect(line.getByLabel("Requests per month")).toHaveValue("50,000");
+  await expect(line.getByLabel("Average input per request")).toHaveValue("");
+  await expect(line.getByLabel("Average input per request")).toHaveAccessibleName(/Missing/);
+  await expect(line.getByLabel("Type of task")).toHaveAccessibleName(/Inferred/);
+  await expect(page.getByRole("region", { name: "Your current spend" }).getByText("$")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Calculate costs" }).first().click();
+  await expect(page.getByText("1 field needs a correction.")).toBeVisible();
+  await expect(line.getByLabel("Average input per request")).toBeFocused();
+
+  await line.getByLabel("Average input per request").fill("1,500");
+  await expect(line.getByLabel("Average input per request")).not.toHaveAccessibleName(/Missing/);
+  await calculate(page);
+  // GPT-6.1 Terra: 75M input tokens at $1 plus 20M output tokens at $5.
+  const summary = page.getByRole("region", { name: "Your current spend" });
+  await expect(summary.getByText("$175", { exact: true })).toBeVisible();
+  await expect(summary.getByText("$2,100", { exact: true })).toBeVisible();
+  const breakdown = page.getByRole("article", { name: "Support chatbot breakdown" });
+  await expect(breakdown.getByText("75,000,000")).toBeVisible();
+  await expect(breakdown.getByText("$0.0035")).toBeVisible();
 });
 
-for (const path of ["/", "/workload"]) {
+test("undo puts back what was there before the description", async ({ page }) => {
+  await mockIntake(page, 200, extracted);
+  await page.goto("/workload");
+  await fillLine(page, 1, ["123", "456", "789"]);
+  await page.getByLabel("Workload description").fill("Our support bot gets 50k requests a month on GPT-6.1 Terra.");
+  await page.getByRole("button", { name: "Analyse workload" }).click();
+  await expect(page.getByLabel("Requests per month")).toHaveValue("50,000");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Requests per month")).toHaveValue("123");
+  await expect(page.getByLabel("Workload description")).toBeFocused();
+});
+
+test("an intake failure keeps the text and points to the form", async ({ page }) => {
+  await mockIntake(page, 429, { ok: false, reason: "rate-limited" });
+  await page.goto("/workload");
+  await page.getByLabel("Workload description").fill("We run a chatbot with 1,000 requests a day.");
+  await expect(page.getByText("43 / 2,000")).toBeVisible();
+  await page.getByRole("button", { name: "Analyse workload" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "10 descriptions in the last hour" })).toBeVisible();
+  // Chrome logs every 4xx response; this one is the point of the test.
+  problems = problems.filter((problem) => !problem.includes("status of 429"));
+  await expect(page.getByLabel("Workload description")).toHaveValue("We run a chatbot with 1,000 requests a day.");
+  await expect(page.getByLabel("Requests per month")).toBeEditable();
+});
+
+test("the intake endpoint refuses empty and over-long text before any AI call", async ({ request }) => {
+  const empty = await request.post("/api/intake", { data: { description: "  " } });
+  expect(empty.status()).toBe(422);
+  expect(await empty.json()).toEqual({ ok: false, reason: "empty" });
+
+  const long = await request.post("/api/intake", { data: { description: "x".repeat(2_001) } });
+  expect(long.status()).toBe(413);
+  expect(await long.json()).toEqual({ ok: false, reason: "too-long" });
+});
+
+test("the price page lists every provider with its source", async ({ page }) => {
+  await page.goto("/models");
+  for (const provider of ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Together AI"]) {
+    await expect(page.getByRole("heading", { name: provider, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: /^Pricing page, checked/ })).toHaveCount(6);
+  await expect(page.getByRole("rowheader", { name: /GPT-6.1 Terra/ })).toBeVisible();
+});
+
+for (const path of ["/", "/workload", "/models"]) {
   test(`${path} fits its screen and its section links work`, async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

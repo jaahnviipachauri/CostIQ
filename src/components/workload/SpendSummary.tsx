@@ -1,41 +1,92 @@
-import { formatUsd } from "@/lib/format";
+import type { CostBreakdown } from "@/lib/engine/price";
+import { formatCompact, formatUsd, formatUsdPrecise } from "@/lib/format";
 
-export interface SpendLine {
+export interface CostRow {
   id: string;
   name: string;
   modelName: string;
-  monthlyCost: number;
+  requestsPerMonth: number;
+  cost: CostBreakdown;
 }
 
-export function SpendSummary({ lines }: { lines: SpendLine[] | null }) {
-  const total = lines?.reduce((sum, line) => sum + line.monthlyCost, 0) ?? 0;
+interface SpendSummaryProps {
+  rows: CostRow[] | null;
+  /** Fields that need fixing before the totals can update. Zero before the first calculation. */
+  pendingFixes: number;
+}
+
+export function totals(rows: CostRow[]) {
+  const sum = (pick: (row: CostRow) => number) => rows.reduce((total, row) => total + pick(row), 0);
+  const monthlyCost = sum((row) => row.cost.monthlyCost);
+  const requests = sum((row) => row.requestsPerMonth);
+  return {
+    monthlyCost,
+    annualCost: monthlyCost * 12,
+    costPerRequest: monthlyCost / requests,
+    inputCost: sum((row) => row.cost.inputCost),
+    outputCost: sum((row) => row.cost.outputCost),
+    storageCost: sum((row) => row.cost.storageCost),
+    inputTokens: sum((row) => row.cost.monthlyInputTokens),
+    outputTokens: sum((row) => row.cost.monthlyOutputTokens),
+  };
+}
+
+function Metric({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="rounded-md border border-line bg-bg-raised p-3">
+      <dt className="text-sm text-text-soft">{label}</dt>
+      <dd className="mt-1 font-mono text-lg tracking-tight">{value}</dd>
+      {note && <dd className="text-xs text-text-soft">{note}</dd>}
+    </div>
+  );
+}
+
+export function SpendSummary({ rows, pendingFixes }: SpendSummaryProps) {
+  const all = rows ? totals(rows) : null;
   return (
     <section aria-labelledby="spend-title" className="rounded-lg border border-line bg-surface p-5 sm:p-6">
       <h2 id="spend-title" className="font-medium">Your current spend</h2>
       <div aria-live="polite">
-        {lines ? (
+        {all && rows ? (
           <>
-            <p className="mt-4 text-4xl font-semibold tracking-tight">{formatUsd(total)}</p>
-            <p className="mt-1 text-text-soft">a month, or {formatUsd(total * 12)} a year</p>
-            <ul className="mt-5 border-t border-line">
-              {lines.map((line) => (
-                <li key={line.id} className="flex justify-between gap-4 border-b border-line py-3 text-[0.9375rem]">
-                  <span className="min-w-0 break-words">
-                    {line.name}
-                    <span className="block text-sm text-text-soft">{line.modelName}</span>
-                  </span>
-                  <span className="font-mono">{formatUsd(line.monthlyCost)}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 font-mono text-4xl font-semibold tracking-tight">{formatUsd(all.monthlyCost)}</p>
+            <p className="mt-1 text-text-soft">a month at today&rsquo;s prices</p>
+            <dl className="mt-5 grid grid-cols-2 gap-2">
+              <Metric label="A year" value={formatUsd(all.annualCost)} note="Monthly × 12" />
+              <Metric label="Per request" value={formatUsdPrecise(all.costPerRequest)} note="Average" />
+              <Metric label="Input cost" value={formatUsd(all.inputCost)} note={`${formatCompact(all.inputTokens)} tokens`} />
+              <Metric label="Output cost" value={formatUsd(all.outputCost)} note={`${formatCompact(all.outputTokens)} tokens`} />
+            </dl>
+            {all.storageCost > 0 && (
+              <p className="mt-3 text-sm text-text-soft">Includes {formatUsd(all.storageCost)} of cache storage.</p>
+            )}
+            {rows.length > 1 && (
+              <ul className="mt-5 border-t border-line">
+                {rows.map((row) => (
+                  <li key={row.id} className="flex justify-between gap-4 border-b border-line py-3 text-[0.9375rem]">
+                    <span className="min-w-0 break-words">
+                      {row.name}
+                      <span className="block text-sm text-text-soft">{row.modelName}</span>
+                    </span>
+                    <span className="font-mono">{formatUsd(row.cost.monthlyCost)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="mt-4 text-sm leading-relaxed text-text-soft">
-              At list price, before any caching or batch discount you already get. Cheaper options and savings are not
-              ready yet.
+              List prices, with caching and batch discounts only where you said you use them. Cheaper options and savings
+              come next.
             </p>
           </>
+        ) : pendingFixes > 0 ? (
+          <p className="mt-3 leading-relaxed text-warning">
+            Fix the {pendingFixes === 1 ? "highlighted field" : `${pendingFixes} highlighted fields`} and the totals update
+            straight away.
+          </p>
         ) : (
           <p className="mt-3 leading-relaxed text-text-soft">
-            Fill in your workload and choose Calculate. Your monthly cost at list price appears here.
+            Describe your workload or fill in the form, then choose Calculate costs. Your monthly and yearly cost appears
+            here and updates as you edit.
           </p>
         )}
       </div>

@@ -1,8 +1,9 @@
 import { Copy, Trash2 } from "lucide-react";
 import { controlClass, describedBy, Field } from "@/components/ui/Field";
 import { formatDate } from "@/lib/format";
-import type { FieldErrors, FormLine } from "@/lib/workload/form";
+import type { FieldErrors, FormLine, MarkableField } from "@/lib/workload/form";
 import { MAX_LABEL_LENGTH, QUALITIES, QUALITY_NAMES, TASK_NAMES, TASK_TYPES } from "@/lib/workload/limits";
+import { MarkBadge } from "./MarkBadge";
 import type { ModelOption } from "./types";
 
 interface LineEditorProps {
@@ -40,6 +41,7 @@ export function LineEditor({
   const providers = [...new Set(models.map((option) => option.provider))];
   const title = line.label.trim() || `Workload ${position}`;
   const fieldId = (name: string) => `${line.id}-${name}`;
+  const badge = (field: MarkableField) => <MarkBadge mark={line.marks?.[field]} />;
 
   const selectModel = (next: ModelOption | undefined) => {
     if (next) onChange({ modelId: next.id, usesCaching: next.cachesAutomatically });
@@ -51,10 +53,12 @@ export function LineEditor({
     options: { hint?: string; placeholder?: string; unit?: string; text?: boolean } = {},
   ) => {
     const id = fieldId(name);
-    const { hint, placeholder, unit, text } = options;
+    const { hint, unit, text } = options;
+    // A sample value in an empty field could pass for one read from the description.
+    const placeholder = line.marks?.[name as MarkableField] === "missing" ? "Not in your description" : options.placeholder;
     const error = errors[name];
     return (
-      <Field id={id} label={label} hint={hint} error={error}>
+      <Field id={id} label={label} hint={hint} error={error} badge={name === "label" ? undefined : badge(name)}>
         <div className="relative">
           <input
             {...describedBy({ id, hint, error })}
@@ -107,9 +111,14 @@ export function LineEditor({
           <select
             id={fieldId("provider")}
             className={controlClass}
-            value={model?.provider}
+            value={model?.provider ?? ""}
             onChange={(event) => selectModel(models.find((option) => option.provider === event.target.value))}
           >
+            {!model && (
+              <option value="" disabled>
+                Choose a provider
+              </option>
+            )}
             {providers.map((provider) => (
               <option key={provider}>{provider}</option>
             ))}
@@ -120,13 +129,20 @@ export function LineEditor({
           id={fieldId("model")}
           label="Model"
           hint={model?.retiresOn ? `The provider shuts this model down on ${formatDate(model.retiresOn)}.` : undefined}
+          error={errors.modelId}
+          badge={badge("modelId")}
         >
           <select
-            {...describedBy({ id: fieldId("model"), hint: model?.retiresOn })}
+            {...describedBy({ id: fieldId("model"), hint: model?.retiresOn, error: errors.modelId })}
             className={controlClass}
             value={line.modelId}
             onChange={(event) => selectModel(models.find((option) => option.id === event.target.value))}
           >
+            {!model && (
+              <option value="" disabled>
+                Choose a provider first
+              </option>
+            )}
             {models
               .filter((option) => option.provider === model?.provider)
               .map((option) => (
@@ -135,7 +151,7 @@ export function LineEditor({
           </select>
         </Field>
 
-        <Field id={fieldId("task")} label="Type of task">
+        <Field id={fieldId("task")} label="Type of task" badge={badge("task")}>
           <select
             id={fieldId("task")}
             className={controlClass}
@@ -167,7 +183,9 @@ export function LineEditor({
         })}
 
         <fieldset className="sm:col-span-2">
-          <legend className="mb-1.5 text-[0.9375rem] font-medium">Quality you need</legend>
+          <legend className="mb-1.5 flex flex-wrap items-center gap-2 text-[0.9375rem] font-medium">
+            Quality you need {badge("quality")}
+          </legend>
           <div className="grid gap-2 sm:grid-cols-3">
             {QUALITIES.map((quality) => (
               <label

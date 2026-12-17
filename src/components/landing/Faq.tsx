@@ -23,7 +23,7 @@ const QUESTIONS = [
   {
     question: "Is my workload data stored?",
     answer:
-      "Today, what you type on the workload page stays in your browser and is not sent to us. When saved reports arrive, we will store one only if you choose to save or share it.",
+      "What you type into the form stays in your browser and is not sent to us. If you use plain-English entry, that description goes to our server and to Anthropic's Claude to fill in the form, and we do not store it. When saved reports arrive, we will store one only if you choose to save or share it.",
   },
   {
     question: "What is prompt caching?",

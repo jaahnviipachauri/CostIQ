@@ -3,7 +3,7 @@ import { Section } from "./Section";
 const STEPS = [
   {
     title: "Describe your workload",
-    body: "Pick your model, then enter how many requests you send and how long they are. Add a line for each job.",
+    body: "Describe it in plain English, or pick your model and enter how many requests you send and how long they are. You check every value before we calculate.",
     status: "Working now",
   },
   {
