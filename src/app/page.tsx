@@ -6,6 +6,7 @@ import { DiffStrategyTable } from "@/components/invoice/DiffStrategyTable";
 import { Disclosures } from "@/components/invoice/Disclosures";
 import { IntakeLine } from "@/components/invoice/IntakeLine";
 import { InvoiceTotals } from "@/components/invoice/InvoiceFinale";
+import { DeskSurface } from "@/components/invoice/DeskSurface";
 import { InvoiceSection, InvoiceSheet } from "@/components/invoice/InvoiceSheet";
 import { Masthead } from "@/components/invoice/Masthead";
 import { MeterlineMemo } from "@/components/invoice/MeterlineMemo";
@@ -29,6 +30,7 @@ export default function HomePage() {
 
   return (
     <div className="desk-page overflow-x-clip pb-28 pt-0 sm:pt-6 xl:pb-16">
+      <DeskSurface />
       <SampleAuditProvider scenarios={buildSampleTable()}>
         <div className="mx-auto grid max-w-[1320px] gap-x-6 sm:px-4 xl:grid-cols-[1fr_minmax(0,960px)_12rem]">
           <div aria-hidden="true" className="hidden xl:block" />

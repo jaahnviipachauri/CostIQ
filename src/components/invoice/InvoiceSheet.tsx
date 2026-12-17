@@ -1,11 +1,43 @@
 import { SawtoothEdge } from "./SawtoothEdge";
 
-/** A single sheet of invoice paper on the desk. Full width on phones, 960px on larger screens. */
+/** An L-shaped drafting crop mark, 12px a side, just outside a top corner of the paper stack. */
+function CropMark({ side }: { side: "left" | "right" }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`desk-chrome pointer-events-none absolute -top-5 hidden size-3 border-t border-[#787166]/60 lg:block print:hidden ${
+        side === "left" ? "-left-5 border-l" : "-right-5 border-r"
+      }`}
+    />
+  );
+}
+
+/**
+ * A single sheet of invoice paper on the desk. Full width on phones, 960px on larger screens.
+ * From lg up (where the desk shows 32px either side), two carbon copies peek out behind it; the top sheet itself is never rotated,
+ * so every table and number stays level.
+ */
 export function InvoiceSheet({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`mx-auto w-full max-w-[960px] ${className}`}>
+    <div className={`relative isolate mx-auto w-full max-w-[960px] ${className}`}>
+      <div
+        aria-hidden="true"
+        data-print="hide"
+        className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-10 hidden border border-[#cfc7b9] bg-recessed lg:block"
+        style={{ transform: "translate(6px, 6px) rotate(0.35deg)" }}
+      />
+      <div
+        aria-hidden="true"
+        data-print="hide"
+        className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-20 hidden border border-[#cfc7b9] bg-[#e9e3d8] lg:block"
+        style={{ transform: "translate(-5px, 10px) rotate(-0.22deg)" }}
+      />
+      <CropMark side="left" />
+      <CropMark side="right" />
       <SawtoothEdge side="top" />
-      <div className="relative border-x border-hairline bg-paper print:border-0">{children}</div>
+      <div className="relative border-x border-hairline bg-paper shadow-[0_1px_2px_rgb(20_20_19/0.08),0_18px_36px_-14px_rgb(38_32_24/0.14)] print:border-0 print:shadow-none">
+        {children}
+      </div>
       <SawtoothEdge side="bottom" />
     </div>
   );

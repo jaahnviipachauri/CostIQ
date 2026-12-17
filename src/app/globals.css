@@ -65,8 +65,6 @@
 
   body:has(.desk-page) {
     background-color: var(--color-desk);
-    background-image: radial-gradient(var(--color-desk-dot) 1px, transparent 1px);
-    background-size: 24px 24px;
   }
 
   h1,
@@ -124,6 +122,48 @@
   [data-print="hide"] {
     display: none !important;
   }
+}
+
+/*
+ * The drafting desk (landing page only). Monochrome studio-lamp falloff, matte grain, and a
+ * cutting-mat grid that fades towards the top and bottom of the window. Each layer is fixed
+ * and composited on its own, so scrolling never repaints it.
+ */
+.desk-lamp {
+  background: radial-gradient(ellipse 75% 65% at 50% 22%, #ece7de 0%, #e6e1d8 45%, #d6cfc2 100%);
+}
+.desk-mat-frame {
+  mask-image: linear-gradient(to bottom, transparent 0, black 14%, black 86%, transparent 100%);
+}
+.desk-mat {
+  background-image:
+    linear-gradient(to right, rgb(110 102 88 / 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(110 102 88 / 0.16) 1px, transparent 1px),
+    radial-gradient(circle, rgb(110 102 88 / 0.14) 1px, transparent 1.2px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px;
+  background-position:
+    0 0,
+    0 0,
+    -12px -12px;
+}
+.desk-grain {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-size: 200px 200px;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.desk-ruler {
+  opacity: 0.4;
+  background-image:
+    linear-gradient(to bottom, #787166 1px, transparent 1px),
+    linear-gradient(to bottom, #787166 1px, transparent 1px);
+  background-size:
+    6px 12px,
+    14px 60px;
+  background-repeat: repeat-y;
 }
 
 /* A numeric cell re-printed with new figures: a brief ochre wash, like a terminal cell update. */
