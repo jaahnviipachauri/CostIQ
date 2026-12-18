@@ -28,9 +28,8 @@ interface DescribePanelProps {
 }
 
 export function DescribePanel({ available, text, busy, error, onTextChange, onAnalyse }: DescribePanelProps) {
-  const status = available
-    ? "We send this text to our server and to Anthropic's Claude to fill in the form. We do not store it."
-    : "Plain-English entry needs an AI key on the server, and this copy of COSTIQ does not have one. Fill in the form below instead.";
+  if (!available) return <DescribeOff text={text} />;
+  const status = "We send this text to our server and to Anthropic's Claude to fill in the form. We do not store it.";
   return (
     <section aria-labelledby="describe-title" className="rounded-lg border border-line bg-bg-raised p-5 sm:p-6">
       <div className="grid gap-6 lg:grid-cols-[1fr_17rem] lg:gap-8">
@@ -73,7 +72,7 @@ export function DescribePanel({ available, text, busy, error, onTextChange, onAn
               {busy ? "Analysing…" : "Analyse workload"}
             </button>
           </div>
-          <p id="describe-status" className={`mt-3 text-sm leading-relaxed ${available ? "text-text-soft" : "text-warning"}`}>
+          <p id="describe-status" className="mt-3 text-sm leading-relaxed text-text-soft">
             {status}
           </p>
           <p role="alert" className="text-[0.9375rem] leading-relaxed text-error empty:hidden">{error}</p>
@@ -98,6 +97,30 @@ export function DescribePanel({ available, text, busy, error, onTextChange, onAn
           </ul>
         </div>
       </div>
+    </section>
+  );
+}
+
+/**
+ * When plain-English entry is switched off, it steps aside so the form leads. A description carried over from the
+ * landing page is kept on screen, so its numbers can be copied into the form.
+ */
+function DescribeOff({ text }: { text: string }) {
+  return (
+    <section aria-labelledby="describe-title" className="border-l-2 border-advisory-ink py-1 pl-4">
+      <h2 id="describe-title" className="text-[0.9375rem] font-medium">
+        Plain-English entry is switched off on this copy of COSTIQ
+      </h2>
+      <p id="describe-status" className="mt-1 max-w-2xl text-[0.9375rem] leading-relaxed text-text-soft">
+        It needs an AI key on the server. Enter your workload in the form below instead: a model, requests a month and
+        tokens per request are enough to start.
+      </p>
+      {text.trim() !== "" && (
+        <blockquote id="description" tabIndex={-1} className="mt-3 max-w-2xl bg-advisory px-4 py-3 text-[0.9375rem] leading-relaxed">
+          <p className="font-mono text-xs text-advisory-ink">Your description</p>
+          <p className="mt-1 whitespace-pre-wrap break-words">{text}</p>
+        </blockquote>
+      )}
     </section>
   );
 }

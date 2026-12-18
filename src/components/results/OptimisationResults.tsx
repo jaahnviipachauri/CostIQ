@@ -12,6 +12,7 @@ import {
 import type { OptimiseCatalogue } from "@/lib/optimise/types";
 import type { WorkloadLine } from "@/lib/workload/schema";
 import { BillSizeNote } from "./BillSizeNote";
+import { FirstFix, ResultsContents } from "./FirstFix";
 import { ModelComparison } from "./ModelComparison";
 import { OpportunityPanels } from "./OpportunityPanels";
 import { ResultsOverview } from "./ResultsOverview";
@@ -61,6 +62,10 @@ export function OptimisationResults({
     () => simulateWorkload(lines, catalogue, assumptions),
     [lines, catalogue, assumptions],
   );
+  const pricedRequests = useMemo(() => {
+    const priced = new Set(simulation.lines.map((line) => line.lineId));
+    return lines.filter((line) => priced.has(line.id)).reduce((total, line) => total + line.requestsPerMonth, 0);
+  }, [lines, simulation]);
 
   return (
     <section
@@ -79,7 +84,10 @@ export function OptimisationResults({
       <ResultsOverview
         simulation={simulation}
         scenarioLabel={SCENARIOS[scenario].label}
+        requestsPerMonth={pricedRequests}
       />
+      <FirstFix simulation={simulation} />
+      <ResultsContents />
       {simulation.skipped.length > 0 && (
         <p role="alert" className="text-[0.9375rem] text-redline">
           {simulation.skipped.length === 1

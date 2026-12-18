@@ -321,7 +321,7 @@ export function WorkloadForm({
               tabIndex={-1}
               className="scroll-mt-20 text-xl font-semibold tracking-tight"
             >
-              Or enter the details yourself
+              {intakeAvailable ? "Or enter the details yourself" : "Enter your workload"}
             </h2>
           )}
           <form

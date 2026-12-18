@@ -74,9 +74,14 @@ export function SpendSummary({ rows, pendingFixes }: SpendSummaryProps) {
               </ul>
             )}
             <p className="mt-4 text-sm leading-relaxed text-text-soft">
-              List prices, with caching and batch discounts only where you said you use them. Cheaper models and savings are
-              below the form.
+              List prices, with caching and batch discounts only where you said you use them.
             </p>
+            <a
+              href="#results-title"
+              className="mt-3 inline-block text-[0.9375rem] font-medium underline decoration-hairline underline-offset-4 hover:decoration-ink"
+            >
+              See where you could spend less
+            </a>
           </>
         ) : pendingFixes > 0 ? (
           <p className="mt-3 leading-relaxed text-warning">

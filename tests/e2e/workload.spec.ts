@@ -192,11 +192,22 @@ test("the intake endpoint refuses empty and over-long text before any AI call", 
 
 test("the price page lists every provider with its source", async ({ page }) => {
   await page.goto("/models");
-  for (const provider of ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Together AI"]) {
+  for (const provider of ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Together AI", "Groq"]) {
     await expect(page.getByRole("heading", { name: provider, exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("link", { name: /^Pricing page, checked/ })).toHaveCount(6);
+  await expect(page.getByRole("link", { name: /^Pricing page, checked/ })).toHaveCount(7);
   await expect(page.getByRole("rowheader", { name: /GPT-6.1 Terra/ })).toBeVisible();
+});
+
+test("the workflow step routes lead to the workbench, and /r/ is a short report link", async ({ request }) => {
+  for (const path of ["/analyze", "/review", "/analysis", "/compare", "/report"]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(new URL(response.headers().location, "http://x").pathname, path).toBe("/workload");
+  }
+  const short = await request.get("/r/abcdefghjkmnpq", { maxRedirects: 0 });
+  expect(short.status()).toBe(307);
+  expect(new URL(short.headers().location, "http://x").pathname).toBe("/report/abcdefghjkmnpq");
 });
 
 for (const path of ["/", "/workload", "/models"]) {
@@ -229,6 +240,19 @@ test.describe("optimisation dashboard", () => {
     await calculate(page);
     await expect(page.getByRole("heading", { name: "Where you could spend less" })).toBeVisible();
   }
+
+  test("leads with the saving, names one change to start with, and links every results section", async ({ page }) => {
+    await priceSupportBot(page);
+    const overview = page.locator('section[aria-labelledby="overview-title"]');
+    await expect(overview.getByText("Cost per request")).toBeVisible();
+    const first = page.getByRole("complementary", { name: /a year$/ });
+    await expect(first.getByText("Start here")).toBeVisible();
+    await expect(first.getByRole("link", { name: "See what it involves" })).toHaveAttribute("href", /^#opportunity-/);
+    const contents = page.getByRole("navigation", { name: "Results sections" });
+    for (const href of await contents.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")!))) {
+      await expect(page.locator(href)).toHaveCount(1);
+    }
+  });
 
   test("shows calculated savings that follow the chosen scenario", async ({ page }) => {
     await priceSupportBot(page);

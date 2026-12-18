@@ -80,6 +80,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* In-page links (results contents, opportunity links) land below the sticky header. */
+  h2[id],
+  h3[id],
+  h4[id] {
+    scroll-margin-top: 5rem;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-redline);
     outline-offset: 2px;
