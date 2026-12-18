@@ -330,7 +330,8 @@ export function WorkloadForm({
               event.preventDefault();
               calculate();
             }}
-            className="space-y-6"
+            aria-busy={busy || undefined}
+            className={`space-y-6 transition-opacity duration-300 ${busy ? "opacity-50" : ""}`}
           >
             {lines.map((line, index) => (
               <LineEditor

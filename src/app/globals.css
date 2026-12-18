@@ -216,3 +216,101 @@ html[data-leaving] .desk-chrome {
     scroll-padding-bottom: 6rem;
   }
 }
+
+/*
+ * Product motion (workbench, results, report). One timing scale, matching TIMING in lib/motion.ts.
+ * Only opacity and transform move; everything is finished, unmoved, under reduced motion and in print.
+ */
+:root {
+  --dur-micro: 160ms;
+  --dur-press: 180ms;
+  --dur-enter: 450ms;
+  --dur-reveal: 600ms;
+  --ease-out-mech: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  /* Buttons answer a press, and their colours change smoothly. Utilities that set a transition still win. */
+  button:not(:disabled) {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: var(--dur-press);
+    transition-timing-function: var(--ease-out-mech);
+  }
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
+  input,
+  select,
+  textarea {
+    transition:
+      border-color var(--dur-micro) ease-out,
+      background-color var(--dur-micro) ease-out;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes enter-quick {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+/* An opportunity reached from "Start here" is marked briefly, like a highlighter pass. */
+@keyframes target-mark {
+  from {
+    background-color: var(--color-advisory);
+  }
+}
+/* The analysis pulse: a red scan line crossing a ledger ruler. */
+@keyframes pulse-scan {
+  from {
+    transform: translateX(-4rem);
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter var(--dur-enter) var(--ease-out-mech) backwards;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+  .enter-quick {
+    animation: enter-quick var(--dur-micro) ease-out backwards;
+  }
+  /* Fill backwards only: once finished, no stacking context is left behind for fixed and sticky children. */
+  .page-enter {
+    animation: page-enter 280ms ease-out backwards;
+  }
+  .opportunity:has(:target) {
+    animation: target-mark 1.6s ease-out;
+  }
+  .pulse-scan {
+    animation: pulse-scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-scan {
+    display: none;
+  }
+}
+
+@media print {
+  .enter,
+  .enter-quick,
+  .page-enter {
+    animation: none !important;
+  }
+}

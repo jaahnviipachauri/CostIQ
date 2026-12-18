@@ -70,7 +70,7 @@ export function OptimisationResults({
   return (
     <section
       aria-labelledby="results-title"
-      className="space-y-10 border-t-[3px] border-ink pt-8"
+      className="enter space-y-10 border-t-[3px] border-ink pt-8"
     >
       <div>
         <p className="font-mono text-xs text-ink-soft">

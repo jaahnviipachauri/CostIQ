@@ -63,6 +63,13 @@ async function fillSupportBot(page: Page) {
 test("a visitor goes from workload to a shared, read-only report with the same figures", async ({ page, context }) => {
   await fillSupportBot(page);
   const overview = page.locator('section[aria-labelledby="overview-title"]');
+  // The saving counts up when it comes into view; read the figures once they have settled.
+  await overview.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      overview.locator("[data-value]").evaluateAll((figures) => figures.every((figure) => figure.textContent === figure.getAttribute("data-value"))),
+    )
+    .toBe(true);
   const optimised = await overview.locator("div", { hasText: "Optimised monthly spend" }).locator("dd").first().textContent();
   const saving = await overview.locator("div", { hasText: "Potential annual savings" }).locator("dd").first().textContent();
 

@@ -41,7 +41,7 @@ function Panel({
   return (
     <article
       aria-labelledby={`opportunity-${strategy}`}
-      className="flex flex-col border-t-2 border-ink bg-paper px-5 py-4"
+      className="opportunity flex flex-col border-t-2 border-ink bg-paper px-5 py-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h4 id={`opportunity-${strategy}`} className="font-medium">

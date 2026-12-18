@@ -1,3 +1,4 @@
+import { GrowBar } from "@/components/motion/GrowBar";
 import { formatUsd } from "@/lib/format";
 import { STRATEGIES, type WorkloadSimulation } from "@/lib/optimise/simulate";
 import { STRATEGY_INFO } from "@/lib/optimise/strategy-info";
@@ -74,7 +75,7 @@ export function SavingsChart({
         <p className="mt-1 text-[0.9375rem] text-ink-soft">{summary}</p>
       </figcaption>
       <ol className="mt-5 space-y-2.5">
-        {bars.map((bar) => (
+        {bars.map((bar, index) => (
           <li
             key={bar.key}
             className="grid grid-cols-[minmax(0,8.5rem)_1fr] items-center gap-x-3 gap-y-1 sm:grid-cols-[11rem_1fr_6.5rem]"
@@ -89,12 +90,12 @@ export function SavingsChart({
               title={`${bar.label}: ${bar.value} a month`}
               aria-hidden="true"
             >
-              <span
+              <GrowBar
                 className={`absolute inset-y-0 ${bar.kind === "total" ? "bg-ink" : "bg-redline"}`}
-                style={{
-                  left: `${scale(bar.from)}%`,
-                  width: `${Math.max(scale(bar.to - bar.from), bar.to > bar.from ? 0.4 : 0)}%`,
-                }}
+                left={scale(bar.from)}
+                width={Math.max(scale(bar.to - bar.from), bar.to > bar.from ? 0.4 : 0)}
+                index={index}
+                from={bar.kind === "saving" ? "right" : "left"}
               />
             </span>
             <span

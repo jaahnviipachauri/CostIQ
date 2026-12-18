@@ -96,7 +96,7 @@ function Row({ row }: { row: ComparisonRow }) {
     ? TIER_NAMES[row.placement.tier]
     : null;
   return (
-    <tr className={`border-b border-rule ${current ? "bg-recessed" : ""}`}>
+    <tr className={`border-b border-rule transition-colors duration-150 ${current ? "bg-recessed" : "hover:bg-recessed/50"}`}>
       <th scope="row" className="py-2.5 pr-4 text-left font-normal">
         <span className={current ? "font-medium" : ""}>{row.model.name}</span>
         <span className="block text-xs text-ink-soft">

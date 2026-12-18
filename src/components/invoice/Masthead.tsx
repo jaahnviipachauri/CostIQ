@@ -21,10 +21,10 @@ export function Masthead() {
           ))}
         </dl>
       </div>
-      <h1 className="mt-8 max-w-[16ch] font-serif text-[2.5rem] leading-[1.05] tracking-[-0.01em] sm:text-[3.5rem]">
+      <h1 className="enter mt-8 max-w-[16ch] font-serif text-[2.5rem] leading-[1.05] tracking-[-0.01em] sm:text-[3.5rem]">
         {BRAND.headline}
       </h1>
-      <p className="mt-4 mb-8 text-lg text-ink-soft">{BRAND.tagline}</p>
+      <p className="enter mt-4 mb-8 text-lg text-ink-soft [--enter-delay:90ms]">{BRAND.tagline}</p>
     </header>
   );
 }

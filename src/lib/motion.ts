@@ -31,3 +31,16 @@ export const PEN_SCROLL_OFFSET: ["start 85%", "center 45%"] = ["start 85%", "cen
 export const DESKTOP_QUERY = "(min-width: 1024px)";
 /** Desktop pointer devices only: the table ruler. */
 export const HOVER_QUERY = "(hover: hover) and (min-width: 1024px)";
+
+/**
+ * The product-wide timing scale, in seconds, for the workbench, results and report. The landing page's
+ * invoice theatre keeps its own DURATION table above. CSS uses the same values as --dur-* custom properties.
+ */
+export const TIMING = {
+  micro: 0.16,
+  press: 0.18,
+  enter: 0.45,
+  reveal: 0.6,
+  complex: 0.65,
+  stagger: 0.06,
+} as const;

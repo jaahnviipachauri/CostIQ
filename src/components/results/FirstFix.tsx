@@ -1,3 +1,4 @@
+import { Ticker } from "@/components/motion/Ticker";
 import { formatUsd } from "@/lib/format";
 import type { StrategyId, WorkloadSimulation } from "@/lib/optimise/simulate";
 import { STRATEGY_INFO } from "@/lib/optimise/strategy-info";
@@ -28,13 +29,15 @@ export function FirstFix({ simulation }: { simulation: WorkloadSimulation }) {
   const switchTo = strategy === "model" && targets.size === 1 ? [...targets.values()][0] : undefined;
 
   return (
-    <aside aria-labelledby="first-fix-title" className="grid gap-x-8 gap-y-3 border-l-[3px] border-redline bg-paper py-5 pl-5 pr-5 sm:grid-cols-[auto_1fr] sm:pl-6">
+    <aside aria-labelledby="first-fix-title" className="enter grid gap-x-8 gap-y-3 border-l-[3px] border-redline bg-paper py-5 pl-5 pr-5 sm:grid-cols-[auto_1fr] sm:pl-6">
       <p className="font-mono text-xs text-redline">Start here</p>
       <div>
         <h3 id="first-fix-title" className="font-serif text-xl leading-snug sm:text-2xl">
           {info.title}
           {switchTo ? ` to ${switchTo.provider} ${switchTo.name}` : ""}: about{" "}
-          <span className="font-mono tabular-nums">{formatUsd(monthly * 12)}</span> a year
+          <span className="font-mono tabular-nums">
+            <Ticker value={monthly * 12} format={formatUsd} />
+          </span> a year
         </h3>
         <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-soft">
           {share >= 100 ? "All" : `${share}%`} of the saving in this scenario. {info.difficulty} {EVIDENCE[info.evidence] ?? ""}

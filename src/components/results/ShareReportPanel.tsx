@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ShareControls } from "@/components/report/ShareControls";
@@ -83,19 +84,22 @@ export function ShareReportPanel({
               type="button"
               onClick={onGenerate}
               disabled={state.status === "saving"}
-              className="inline-flex min-h-11 items-center justify-center rounded-sm bg-redline px-5 font-medium text-paper hover:bg-redline-hover disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-redline px-5 font-medium text-paper hover:bg-redline-hover disabled:opacity-60"
             >
+              {state.status === "saving" && (
+                <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              )}
               {state.status === "saving" ? "Saving report…" : created ? "Generate a new report" : "Generate shareable report"}
             </button>
             {state.status === "error" && (
-              <p role="alert" className="text-[0.9375rem] text-error">
+              <p role="alert" className="enter-quick text-[0.9375rem] text-error">
                 {state.message}
               </p>
             )}
           </div>
 
           {created && (
-            <div className="border border-ink bg-paper px-5 py-5 sm:px-6">
+            <div key={created.reference} className="enter border border-ink bg-paper px-5 py-5 sm:px-6">
               <p role="status" className="font-medium">
                 Report {created.reference} saved.{" "}
                 <Link href={created.path} className="text-redline underline underline-offset-2">

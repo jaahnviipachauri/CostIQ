@@ -25,7 +25,7 @@ export function Field({ id, label, hint, error, badge, children }: FieldProps) {
         {badge}
       </label>
       {children}
-      {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-error">{error}</p>}
+      {error && <p id={`${id}-error`} className="enter-quick mt-1.5 text-sm text-error">{error}</p>}
       {hint && <p id={`${id}-hint`} className="mt-1.5 text-sm text-text-soft">{hint}</p>}
     </div>
   );

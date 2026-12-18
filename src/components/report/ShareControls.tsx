@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { Check, Copy } from "lucide-react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { controlClass } from "@/components/ui/Field";
 
 const subscribe = () => () => {};
@@ -27,14 +28,22 @@ export async function copyText(text: string, input?: HTMLInputElement | null): P
 export function ShareControls({ path, title, summary }: { path: string; title: string; summary: string }) {
   const inputId = useId();
   const [feedback, setFeedback] = useState<Feedback>(null);
+  /** True for a moment after a successful copy, so the button itself confirms it. */
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   // The server does not know the address the visitor used, so the full link is built in the browser.
   const url = useSyncExternalStore(subscribe, () => new URL(path, window.location.origin).href, () => path);
   const canShare = useSyncExternalStore(subscribe, () => typeof navigator.share === "function", () => false);
 
   const onCopy = async () => {
     const input = document.getElementById(inputId) as HTMLInputElement | null;
-    const copied = await copyText(url, input);
-    setFeedback(copied ? { tone: "ok", text: "Link copied." } : { tone: "error", text: "Could not copy automatically. The link is selected: press Ctrl+C or ⌘C." });
+    const ok = await copyText(url, input);
+    setCopied(ok);
+    setFeedback(ok ? { tone: "ok", text: "Link copied." } : { tone: "error", text: "Could not copy automatically. The link is selected: press Ctrl+C or ⌘C." });
   };
 
   const onShare = async () => {
@@ -56,7 +65,12 @@ export function ShareControls({ path, title, summary }: { path: string; title: s
       </label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input id={inputId} readOnly value={url} className={`${controlClass} font-mono text-sm`} onFocus={(event) => event.currentTarget.select()} />
-        <button type="button" onClick={onCopy} className={`${button} shrink-0 bg-ink text-paper hover:bg-ink/85`}>
+        <button type="button" onClick={onCopy} className={`${button} shrink-0 gap-2 bg-ink text-paper hover:bg-ink/85`}>
+          {copied ? (
+            <Check key="done" className="enter-quick size-4" aria-hidden="true" />
+          ) : (
+            <Copy key="copy" className="size-4" aria-hidden="true" />
+          )}
           Copy link
         </button>
       </div>

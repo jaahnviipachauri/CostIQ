@@ -101,8 +101,13 @@ test("a description becomes reviewed form fields before any cost is shown", asyn
   await expect(page.getByLabel("Workload description")).toHaveValue(/50,000 requests every month/);
   await page.getByRole("button", { name: "Analyse workload" }).click();
   await expect(page.getByRole("button", { name: "Analysing…" })).toBeDisabled();
+  // The pulse shows only while the request is really open, and claims no steps it cannot see.
+  const pulse = page.getByRole("status").filter({ hasText: "Reading your description and filling in the form." });
+  await expect(pulse).toBeVisible();
+  await expect(page.locator("form[aria-busy=true]")).toHaveCount(1);
 
   await expect(page.getByRole("heading", { name: "Check what we filled in" })).toBeFocused();
+  await expect(pulse).toHaveCount(0);
   await expect(page.getByText("You did not say how many input tokens each request uses.")).toBeVisible();
   const line = page.getByRole("group", { name: "Support chatbot" });
   await expect(line.getByLabel("Model")).toHaveValue("gpt-6.1-terra");
@@ -241,6 +246,17 @@ test.describe("optimisation dashboard", () => {
     await expect(page.getByRole("heading", { name: "Where you could spend less" })).toBeVisible();
   }
 
+  test("with reduced motion, figures and bars show their final values at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await priceSupportBot(page);
+    const saving = page.locator('section[aria-labelledby="overview-title"] [data-value]').first();
+    await saving.scrollIntoViewIfNeeded();
+    expect(await saving.textContent()).toBe(await saving.getAttribute("data-value"));
+    await expect(page.locator("[data-ticking]")).toHaveCount(0);
+    await page.locator("#chart-title").scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-motion="bar"]').first()).toHaveCSS("transform", "none");
+  });
+
   test("leads with the saving, names one change to start with, and links every results section", async ({ page }) => {
     await priceSupportBot(page);
     const overview = page.locator('section[aria-labelledby="overview-title"]');
@@ -262,6 +278,12 @@ test.describe("optimisation dashboard", () => {
     await expect(overview.getByText("$8,400", { exact: true })).toBeVisible();
 
     const optimised = overview.locator("div", { hasText: "Optimised monthly spend" }).locator("dd").first();
+    await overview.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        overview.locator("[data-value]").evaluateAll((figures) => figures.every((figure) => figure.textContent === figure.getAttribute("data-value"))),
+      )
+      .toBe(true);
     const balanced = await optimised.textContent();
     await page.getByText("Conservative", { exact: true }).click();
     await expect(optimised).not.toHaveText(balanced!);

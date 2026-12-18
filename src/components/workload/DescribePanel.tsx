@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import { AnalysisPulse } from "@/components/motion/AnalysisPulse";
 import { MAX_DESCRIPTION_LENGTH } from "@/lib/workload/limits";
 
 export const EXAMPLES = [
@@ -72,10 +73,11 @@ export function DescribePanel({ available, text, busy, error, onTextChange, onAn
               {busy ? "Analysing…" : "Analyse workload"}
             </button>
           </div>
+          {busy && <AnalysisPulse />}
           <p id="describe-status" className="mt-3 text-sm leading-relaxed text-text-soft">
             {status}
           </p>
-          <p role="alert" className="text-[0.9375rem] leading-relaxed text-error empty:hidden">{error}</p>
+          <p key={error ?? ""} role="alert" className="enter-quick text-[0.9375rem] leading-relaxed text-error empty:hidden">{error}</p>
         </form>
 
         <div>
