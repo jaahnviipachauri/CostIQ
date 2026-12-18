@@ -25,4 +25,4 @@ Run the unit tests with `npm test`, or one file with `npx vitest run <file>`. Ru
 
 `npm run docs:pricing:check` also fails if those two documents differ from the data the engine uses.
 
-Not tested yet: the plain-English entry against the real Claude API (no key set up yet), the Supabase store against a real project, and email delivery through a real Resend account (the provider is stubbed in tests).
+Not tested yet: the plain-English entry against the real Claude API (no key set up yet), the Supabase store from an automated test (it was checked once by hand against a real project: saving and reading a report, saving a request, and the server key refused deletes and updates), and email delivery through a real Resend account (the provider is stubbed in tests).

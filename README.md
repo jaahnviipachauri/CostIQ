@@ -23,7 +23,7 @@ Last updated on 18 December 2026 (Day 4 work).
 | Results dashboard: cost overview, waterfall chart, strategy panels, model comparison and a section listing sources and assumptions | Working |
 | Meterline's 20% offer above $1,000 a month and an honest note below $50, shown apart from the savings | Working. The price-drop signup is not built |
 | Committed-capacity discounts | Not included: the catalogue holds no verified committed-use prices |
-| Shareable report at `/report/[id]`: a frozen, read-only snapshot with summary, workload profile, spend breakdown, model comparison, strategies, scenarios, methodology with dated sources, and recommendations. Workload names only if you tick the box | Working with local storage. Needs Supabase for public hosting (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and the migration in `supabase/migrations`); not yet run against a real Supabase project |
+| Shareable report at `/report/[id]`: a frozen, read-only snapshot with summary, workload profile, spend breakdown, model comparison, strategies, scenarios, methodology with dated sources, and recommendations. Workload names only if you tick the box | Working with local storage. Needs Supabase for public hosting (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and the migrations in `supabase/migrations`); tested against a real Supabase project from the dev server, not yet deployed |
 | Sharing: copy link, the browser's share sheet where it exists, an email-app link, and Save as PDF through the browser's print dialog | Working |
 | Emailing the report link from the server through Resend | Built and tested with a stubbed provider; switched off and labelled as such until `RESEND_API_KEY` and `REPORT_EMAIL_FROM` are set |
 | Link previews: page title, description, canonical URL and a generated preview image with figures only; reports are marked noindex | Working |
@@ -70,7 +70,7 @@ Copy `.env.example` to `.env.local`. Every value is used only on the server, and
 | `RESEND_API_KEY` | Resend key for emailing report links. Server only. Without it the email option says it is not set up |
 | `REPORT_EMAIL_FROM` | Sender, on a domain verified in Resend, such as `COSTIQ <reports@example.com>` |
 
-**Setting up storage.** Create a Supabase project, run `supabase/migrations/0001_reports_and_leads.sql` in its SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, `npm run dev` saves reports and requests as JSON in `./.data` (ignored by Git), and a production build saves nothing and says so.
+**Setting up storage.** Create a Supabase project, run the files in `supabase/migrations` in its SQL editor, in order (`0001`, then `0002`, which gives the server key access to the tables), then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, `npm run dev` saves reports and requests as JSON in `./.data` (ignored by Git), and a production build saves nothing and says so.
 
 ## Built with
 
