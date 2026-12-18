@@ -1,12 +1,14 @@
 import { ArchivedSamples } from "@/components/invoice/ArchivedSamples";
 import { AutopsyLines } from "@/components/invoice/AutopsyLines";
 import { BarcodeSvg } from "@/components/invoice/BarcodeSvg";
+import { CardstockTabs } from "@/components/invoice/CardstockTabs";
 import { Charter } from "@/components/invoice/Charter";
 import { DiffStrategyTable } from "@/components/invoice/DiffStrategyTable";
 import { Disclosures } from "@/components/invoice/Disclosures";
 import { IntakeLine } from "@/components/invoice/IntakeLine";
 import { InvoiceTotals } from "@/components/invoice/InvoiceFinale";
 import { DeskSurface } from "@/components/invoice/DeskSurface";
+import { ParetoMat, RegistrationStrip, TitleBlock } from "@/components/invoice/DeskMarginMarks";
 import { InvoiceSection, InvoiceSheet } from "@/components/invoice/InvoiceSheet";
 import { Masthead } from "@/components/invoice/Masthead";
 import { MeterlineMemo } from "@/components/invoice/MeterlineMemo";
@@ -31,11 +33,13 @@ export default function HomePage() {
   return (
     <div className="desk-page overflow-x-clip pb-28 pt-0 sm:pt-6 xl:pb-16">
       <DeskSurface />
+      <ParetoMat />
+      <TitleBlock />
       <SampleAuditProvider scenarios={buildSampleTable()}>
         <div className="mx-auto grid max-w-[1320px] gap-x-6 sm:px-4 xl:grid-cols-[1fr_minmax(0,960px)_12rem]">
           <div aria-hidden="true" className="hidden xl:block" />
           <div className="min-w-0">
-            <InvoiceSheet>
+            <InvoiceSheet margin={<CardstockTabs />}>
               <ReceiptStub watch="top" />
               <ReadingGauge />
               <div id="top" className="scroll-mt-20">
@@ -61,7 +65,7 @@ export default function HomePage() {
                 <ProcessLedger />
               </InvoiceSection>
 
-              <InvoiceSection id="providers" code="Section E · Indexed rate sheet" title="Six providers, one ledger">
+              <InvoiceSection id="providers" code="Section E · Indexed rate sheet" title="Seven providers, one ledger">
                 <RateSheet />
               </InvoiceSection>
 
@@ -89,6 +93,7 @@ export default function HomePage() {
             <MeterlineMemo href="/workload" />
           </div>
           <div>
+            <RegistrationStrip />
             <StickySavingsTicker />
           </div>
         </div>

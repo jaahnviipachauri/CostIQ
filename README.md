@@ -15,7 +15,7 @@ Last updated on 18 December 2026 (Day 4 work).
 | Plain-English workload entry: Claude fills the form, you review marked values, then calculate | Built and tested with recorded replies; not yet run against the real API. Needs `AI_API_KEY`. Stays off on the live site until the shared spending cap exists |
 | Current cost per workload: tokens, input and output cost, month, year and per request, updating as you edit | Working |
 | Caching and batch discounts you already use, and long-context prices, in the current cost | Working |
-| Price page at `/models`: 23 models from six providers, each with its source | Working |
+| Price page at `/models`: 25 models from seven providers, each with its source | Working |
 | Quality tiers for six tasks | Working |
 | Model comparison: your workload priced on every model, with monthly and yearly cost, per-request cost and savings, filtered by provider and quality setting | Working |
 | Quality-aware suggestions: up to three cheaper models per workload that have benchmark evidence for the task and fit your quality setting, each with reasons, trade-offs and a Provisional or Benchmark match label | Working |

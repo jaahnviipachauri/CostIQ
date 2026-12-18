@@ -8,7 +8,7 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 - [x] Hero headline within the 10-word limit
 - [x] Landing page, checked on desktop and mobile sizes
 - [x] Workload form with several lines, validation and saved state
-- [x] Prices and tiers for six providers, with sources
+- [x] Prices and tiers for seven providers, with sources (Groq added 18 Dec, priced but unscored)
 - [x] README, ARCHITECTURE, TESTS, PRICING_SOURCES and MODEL_TIERS started
 - [x] Interview script, capture template and sourcing list
 - [x] BUILD_LOG Day 1 entry

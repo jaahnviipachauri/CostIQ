@@ -10,7 +10,7 @@ describe("model catalogue", () => {
 
   it("covers the required providers", () => {
     const providers = new Set(MODELS.map((m) => m.provider));
-    for (const name of ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Together AI"]) {
+    for (const name of ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Together AI", "Groq"]) {
       expect(providers).toContain(name);
     }
   });

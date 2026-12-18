@@ -17,7 +17,16 @@ function CropMark({ side }: { side: "left" | "right" }) {
  * From lg up (where the desk shows 32px either side), two carbon copies peek out behind it; the top sheet itself is never rotated,
  * so every table and number stays level.
  */
-export function InvoiceSheet({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export function InvoiceSheet({
+  children,
+  margin,
+  className = "",
+}: {
+  children: React.ReactNode;
+  /** Things tucked behind the sheet's edges, such as the cardstock section tabs. */
+  margin?: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={`relative isolate mx-auto w-full max-w-[960px] ${className}`}>
       <div
@@ -32,6 +41,7 @@ export function InvoiceSheet({ children, className = "" }: { children: React.Rea
         className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-20 hidden border border-[#cfc7b9] bg-[#e9e3d8] lg:block"
         style={{ transform: "translate(-5px, 10px) rotate(-0.22deg)" }}
       />
+      {margin}
       <CropMark side="left" />
       <CropMark side="right" />
       <SawtoothEdge side="top" />

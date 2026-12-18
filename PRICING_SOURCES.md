@@ -155,6 +155,21 @@ Generated from `src/lib/catalog/models.ts` by `npm run docs:pricing`; do not edi
   - Automatic; 60-minute lifetime; 1,024-token minimum — https://docs.together.ai/docs/inference/chat/prompt-caching — checked 2026-12-16
   - Assumption: Together says entries typically last about an hour and the minimum varies by model; we use 1,024 tokens.
 
+## Groq
+
+- GPT-OSS 120B (open weights): input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-18
+  - Model ID: `groq-gpt-oss-120b`
+- GPT-OSS 120B (open weights) prompt caching: write $0.33 / read $0.165 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-18
+  - Automatic; 120-minute lifetime; 1,024-token minimum — https://console.groq.com/docs/prompt-caching — checked 2026-12-18
+  - Assumption: Groq gives a minimum of 128 to 1,024 tokens depending on the model without saying which; we use 1,024. Entries expire after 2 hours unused.
+- GPT-OSS 120B (open weights) batch: 50% off; not combined with cache prices — https://console.groq.com/docs/batch — checked 2026-12-18
+- GPT-OSS 20B (open weights): input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-18
+  - Model ID: `groq-gpt-oss-20b`
+- GPT-OSS 20B (open weights) prompt caching: write $0.17 / read $0.085 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-18
+  - Automatic; 120-minute lifetime; 1,024-token minimum — https://console.groq.com/docs/prompt-caching — checked 2026-12-18
+  - Assumption: Groq gives a minimum of 128 to 1,024 tokens depending on the model without saying which; we use 1,024. Entries expire after 2 hours unused.
+- GPT-OSS 20B (open weights) batch: 50% off; not combined with cache prices — https://console.groq.com/docs/batch — checked 2026-12-18
+
 ## Gaps and exclusions
 
 - DeepSeek sells two current text models, so it has no mid-tier entry.

@@ -15,6 +15,14 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     // A placeholder so the plain-English box is switched on. Tests mock /api/intake, so it is never sent anywhere.
-    env: { AI_API_KEY: "e2e-placeholder-not-a-real-key", AI_PROVIDER: "anthropic", LOCAL_DATA_DIR: "test-results/e2e-data" },
+    // Empty Supabase settings win over .env.local (Next only fills in unset variables), so tests save to the
+    // local folder and never write to a real database.
+    env: {
+      AI_API_KEY: "e2e-placeholder-not-a-real-key",
+      AI_PROVIDER: "anthropic",
+      LOCAL_DATA_DIR: "test-results/e2e-data",
+      SUPABASE_URL: "",
+      SUPABASE_SECRET_KEY: "",
+    },
   },
 });

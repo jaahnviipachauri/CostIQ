@@ -106,9 +106,11 @@ export function RateSheet() {
         </RulerTable>
       </div>
       <p className="mt-3 text-[0.8125rem] text-ink-soft">
-        Together AI stands in for hosted open-weight models. Groq is left out
-        because it publishes no list price for its Llama models (&ldquo;Contact
-        sales&rdquo;). Every model and price is on the{" "}
+        Together AI and Groq stand in for hosted open-weight models. Groq lists
+        prices for its GPT-OSS models only (its Llama models are &ldquo;Contact
+        sales&rdquo; and are left out), and no benchmark score is published for
+        them yet, so COSTIQ prices them but never recommends them. Every model and
+        price is on the{" "}
         <a href="/models" className="underline underline-offset-4">
           prices page
         </a>

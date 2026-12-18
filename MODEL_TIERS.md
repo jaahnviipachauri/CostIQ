@@ -42,6 +42,8 @@ Source: [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalys
 | Gemini 3.5 Flash-Lite | 3 | Yes | [Artificial Analysis Intelligence Index v5.0.2: 11.7 at the only published setting.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) |
 | Mistral Small 4 | 3 | Yes | [Artificial Analysis Intelligence Index v5.0.2: 4.3 at the only published setting.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) |
 | Ministral 3 (3B) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 120B (open weights) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 20B (open weights) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
 
 ## Classification or extraction
 
@@ -72,6 +74,8 @@ Source: [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalys
 | GPT-4o mini | 3 | No | [OpenAI shuts this model down on 2027-01-14 and names GPT-6 Luna as its replacement.](https://developers.openai.com/api/docs/deprecations) Placed no higher than the replacement its own provider recommends. |
 | Mistral Small 4 | 3 | Yes | [Artificial Analysis Intelligence Index v5.0.2: 4.3 at the only published setting.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) |
 | Ministral 3 (3B) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 120B (open weights) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 20B (open weights) | 3 | No | [No Artificial Analysis Intelligence Index v5.0.2 result we rely on is published.](https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index) Without evidence, we price this model but never recommend it. |
 
 ## Summarisation
 
@@ -102,6 +106,8 @@ Source: [GDP.pdf](https://artificialanalysis.ai/evaluations/gdp-pdf). GDP.pdf gr
 | Mistral Small 4 | 3 | No | [GDP.pdf: 0.0% at the only published setting.](https://artificialanalysis.ai/evaluations/gdp-pdf) |
 | Ministral 3 (3B) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
 | DeepSeek V4 Pro | 3 | Yes | [GDP.pdf: 10.4% at high reasoning.](https://artificialanalysis.ai/evaluations/gdp-pdf) |
+| GPT-OSS 120B (open weights) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 20B (open weights) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
 
 ## Code generation
 
@@ -132,6 +138,8 @@ Source: [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalb
 | Mistral Small 4 | 3 | No | [Terminal-Bench 4.1: 0.0% at the only published setting.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
 | Ministral 3 (3B) | 3 | No | [No Terminal-Bench 4.1 result we rely on is published.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) Without evidence, we price this model but never recommend it. |
 | DeepSeek V4 Pro | 3 | Yes | [Terminal-Bench 4.1: 6.1% at high reasoning.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) |
+| GPT-OSS 120B (open weights) | 3 | No | [No Terminal-Bench 4.1 result we rely on is published.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 20B (open weights) | 3 | No | [No Terminal-Bench 4.1 result we rely on is published.](https://artificialanalysis.ai/evaluations/terminalbench-4-1) Without evidence, we price this model but never recommend it. |
 
 ## RAG or Q&A
 
@@ -162,6 +170,8 @@ Source: [GDP.pdf](https://artificialanalysis.ai/evaluations/gdp-pdf). GDP.pdf te
 | Mistral Small 4 | 3 | No | [GDP.pdf: 0.0% at the only published setting.](https://artificialanalysis.ai/evaluations/gdp-pdf) |
 | Ministral 3 (3B) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
 | DeepSeek V4 Pro | 3 | Yes | [GDP.pdf: 10.4% at high reasoning.](https://artificialanalysis.ai/evaluations/gdp-pdf) |
+| GPT-OSS 120B (open weights) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 20B (open weights) | 3 | No | [No GDP.pdf result we rely on is published.](https://artificialanalysis.ai/evaluations/gdp-pdf) Without evidence, we price this model but never recommend it. |
 
 ## Agentic or multi-step
 
@@ -192,3 +202,5 @@ Source: [AutomationBench-AA](https://artificialanalysis.ai/evaluations/automatio
 | Gemini 3.5 Flash-Lite | 3 | Yes | [AutomationBench-AA: 25.0% at the only published setting.](https://artificialanalysis.ai/evaluations/automationbench-aa) |
 | Mistral Small 4 | 3 | No | [AutomationBench-AA: 1.0% at the only published setting.](https://artificialanalysis.ai/evaluations/automationbench-aa) |
 | Ministral 3 (3B) | 3 | No | [No AutomationBench-AA result we rely on is published.](https://artificialanalysis.ai/evaluations/automationbench-aa) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 120B (open weights) | 3 | No | [No AutomationBench-AA result we rely on is published.](https://artificialanalysis.ai/evaluations/automationbench-aa) Without evidence, we price this model but never recommend it. |
+| GPT-OSS 20B (open weights) | 3 | No | [No AutomationBench-AA result we rely on is published.](https://artificialanalysis.ai/evaluations/automationbench-aa) Without evidence, we price this model but never recommend it. |

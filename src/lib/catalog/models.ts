@@ -23,6 +23,11 @@ const DEEPSEEK_PRICING = checked("https://api-docs.deepseek.com/quick_start/pric
 const DEEPSEEK_CACHING = checked("https://api-docs.deepseek.com/guides/kv_cache");
 const TOGETHER_PRICING = checked("https://docs.together.ai/docs/serverless/models");
 const TOGETHER_CACHING = checked("https://docs.together.ai/docs/inference/chat/prompt-caching");
+/** Read 18 December 2026. groq.com/pricing now redirects to the home page; prices are in the developer docs. */
+const groqChecked = (url: string): Source => ({ url, checkedOn: "2026-12-18" });
+const GROQ_PRICING = groqChecked("https://console.groq.com/docs/models");
+const GROQ_CACHING = groqChecked("https://console.groq.com/docs/prompt-caching");
+const GROQ_BATCH = groqChecked("https://console.groq.com/docs/batch");
 
 const openAiCache = (readPerM: number, writePerM: number): CacheRule => ({
   mode: "automatic",
@@ -75,6 +80,17 @@ const togetherCache = (readPerM: number, inputPerM: number): CacheRule => ({
   minPrefixTokens: 1_024,
   note: "Assumption: Together says entries typically last about an hour and the minimum varies by model; we use 1,024 tokens.",
   source: TOGETHER_CACHING,
+});
+
+const groqCache = (inputPerM: number): CacheRule => ({
+  mode: "automatic",
+  readPerM: inputPerM * 0.5,
+  writePerM: inputPerM,
+  storagePerMHour: 0,
+  ttlMinutes: 120,
+  minPrefixTokens: 1_024,
+  note: "Assumption: Groq gives a minimum of 128 to 1,024 tokens depending on the model without saying which; we use 1,024. Entries expire after 2 hours unused.",
+  source: GROQ_CACHING,
 });
 
 /** Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday: 35 of 168 hours, at double price. */
@@ -389,6 +405,30 @@ export const MODELS: readonly Model[] = [
     contextTokens: 1_048_575,
     cache: togetherCache(0.03, 0.15),
     source: TOGETHER_PRICING,
+  },
+  {
+    id: "groq-gpt-oss-120b",
+    provider: "Groq",
+    name: "GPT-OSS 120B (open weights)",
+    size: "mid",
+    inputPerM: 0.33,
+    outputPerM: 0.71,
+    contextTokens: 131_072,
+    cache: groqCache(0.33),
+    batch: halfPriceBatch(GROQ_BATCH, false),
+    source: GROQ_PRICING,
+  },
+  {
+    id: "groq-gpt-oss-20b",
+    provider: "Groq",
+    name: "GPT-OSS 20B (open weights)",
+    size: "small",
+    inputPerM: 0.17,
+    outputPerM: 0.36,
+    contextTokens: 131_072,
+    cache: groqCache(0.17),
+    batch: halfPriceBatch(GROQ_BATCH, false),
+    source: GROQ_PRICING,
   },
 ];
 
