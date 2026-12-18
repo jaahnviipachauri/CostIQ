@@ -6,7 +6,7 @@ COSTIQ helps developers, founders and engineering teams see what their LLM usage
 
 ## Status
 
-Last updated on Day 2, 17 December 2026.
+Last updated on 18 December 2026 (Day 4 work).
 
 | Feature | Status |
 |---|---|
@@ -21,9 +21,13 @@ Last updated on Day 2, 17 December 2026.
 | Quality-aware suggestions: up to three cheaper models per workload that have benchmark evidence for the task and fit your quality setting, each with reasons, trade-offs and a Provisional or Benchmark match label | Working |
 | Savings simulation: model switch, routing, caching, batch and token reduction applied in a fixed order with no double counting, in Conservative, Balanced and Aggressive scenarios with editable assumptions and an optional payback period | Working |
 | Results dashboard: cost overview, waterfall chart, strategy panels, model comparison and a section listing sources and assumptions | Working |
-| Meterline's 20% offer above $1,000 a month and an honest note below $50, shown apart from the savings | Working. The contact form and the price-drop signup are not built |
+| Meterline's 20% offer above $1,000 a month and an honest note below $50, shown apart from the savings | Working. The price-drop signup is not built |
 | Committed-capacity discounts | Not included: the catalogue holds no verified committed-use prices |
-| Saved reports, email and public share links | Not built |
+| Shareable report at `/report/[id]`: a frozen, read-only snapshot with summary, workload profile, spend breakdown, model comparison, strategies, scenarios, methodology with dated sources, and recommendations. Workload names only if you tick the box | Working with local storage. Needs Supabase for public hosting (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and the migration in `supabase/migrations`); not yet run against a real Supabase project |
+| Sharing: copy link, the browser's share sheet where it exists, an email-app link, and Save as PDF through the browser's print dialog | Working |
+| Emailing the report link from the server through Resend | Built and tested with a stubbed provider; switched off and labelled as such until `RESEND_API_KEY` and `REPORT_EMAIL_FROM` are set |
+| Link previews: page title, description, canonical URL and a generated preview image with figures only; reports are marked noindex | Working |
+| Meterline consultation form on the report page: name, work email and consent required, the rest optional; validated, rate-limited, deduplicated for 24 hours and stored with the report's headline figures (no lead score) | Working with local storage; needs Supabase for public hosting |
 | Deployment | Not deployed |
 
 The savings panel on the landing page is labelled sample data. It uses invented volumes with real list prices.
@@ -59,8 +63,14 @@ Copy `.env.example` to `.env.local`. Every value is used only on the server, and
 | `AI_PROVIDER` | AI service for plain-English entry. Only `anthropic` is supported; this is the default |
 | `AI_API_KEY` | API key for that service. Without it, plain-English entry is switched off and says so |
 | `AI_MODEL` | Model ID, default `claude-haiku-5-5`. Must be an Anthropic model in the catalogue, so the budget can be priced |
-| `SUPABASE_URL` | Address of the Supabase project |
-| `SUPABASE_SECRET_KEY` | Server key for the database |
+| `APP_URL` | Public address of the site, for absolute links in previews and emails. Optional |
+| `SUPABASE_URL` | Address of the Supabase project, for reports and consultation requests |
+| `SUPABASE_SECRET_KEY` | Server key for the database. Server only |
+| `LOCAL_DATA_DIR` | A folder for reports and requests when there is no Supabase, for one machine only. `npm run dev` uses `./.data` without it |
+| `RESEND_API_KEY` | Resend key for emailing report links. Server only. Without it the email option says it is not set up |
+| `REPORT_EMAIL_FROM` | Sender, on a domain verified in Resend, such as `COSTIQ <reports@example.com>` |
+
+**Setting up storage.** Create a Supabase project, run `supabase/migrations/0001_reports_and_leads.sql` in its SQL editor, then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, `npm run dev` saves reports and requests as JSON in `./.data` (ignored by Git), and a production build saves nothing and says so.
 
 ## Built with
 

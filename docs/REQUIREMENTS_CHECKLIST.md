@@ -34,13 +34,13 @@ Due 22 December 2026, 11:59 PM IST. A box is ticked only when the work exists an
 ## Day 4: Sat 19 Dec
 
 - [ ] Daily AI spend cap and rate limits
-- [ ] Stored reports
+- [x] Stored reports (local storage works; Supabase not yet connected)
 - [ ] Third interview
 
 ## Day 5: Sun 20 Dec
 
-- [ ] Lead form and confirmation email
-- [ ] Public report without email or company, with its own preview image
+- [x] Lead form (stored with consent; no confirmation email to the person yet)
+- [x] Public report without email or company, with its own preview image
 - [ ] At least one change made because of an interview
 
 ## Day 6: Mon 21 Dec

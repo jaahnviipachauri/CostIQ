@@ -10,7 +10,11 @@ const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"
 const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500", "600"] });
 
+/** Absolute links in previews need the public address. APP_URL is set per deployment; localhost is only a fallback for development. */
+const siteUrl = process.env.APP_URL && URL.canParse(process.env.APP_URL) ? process.env.APP_URL : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: `${BRAND.name}: ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description: BRAND.supporting,
 };

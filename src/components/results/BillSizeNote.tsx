@@ -30,8 +30,8 @@ export function BillSizeNote({
           a month, that is about {formatUsd(discount)} a month, or{" "}
           {formatUsd(discount * 12)} a year. This is Meterline&rsquo;s own
           offer, not a published provider price, so it is never added to the
-          figures above. A way to contact Meterline arrives with the contact
-          form.
+          figures above. To talk to Meterline, make a shareable report below;
+          its page has an optional contact form.
         </p>
       </aside>
     );

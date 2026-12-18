@@ -38,7 +38,8 @@ export default function WorkloadPage() {
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-soft">
         Tell us what you&rsquo;re running. We&rsquo;ll show where your money
-        goes and where you could spend less. Form entries stay in this browser.
+        goes and where you could spend less. Form entries stay in this browser
+        until you choose to make a shareable report.
       </p>
       <div className="mt-10">
         <WorkloadForm

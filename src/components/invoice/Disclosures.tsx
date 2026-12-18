@@ -22,7 +22,7 @@ export const QUESTIONS = [
   {
     question: "Is my workload data stored?",
     answer:
-      "What you type into the form stays in your browser and is not sent to us. If you use plain-English entry, that description goes to our server and to Anthropic's Claude to fill in the form, and we do not store it. When saved reports arrive, we will store one only if you choose to save or share it.",
+      "What you type into the form stays in your browser and is not sent to us unless you make a shareable report. If you use plain-English entry, that description goes to our server and to Anthropic's Claude to fill in the form, and we do not store it. We store a report only when you press \u201cGenerate shareable report\u201d: it holds figures and models, plus workload names only if you tick the box, and never your description. If you use the Meterline contact form, we store what you enter there to pass it to Meterline.",
   },
   {
     question: "What is prompt caching?",

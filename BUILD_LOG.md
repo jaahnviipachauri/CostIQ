@@ -93,3 +93,37 @@
 
 - Supabase: daily AI spend cap and rate limits in the database, then stored reports.
 - First deployment and a Lighthouse run on the live site.
+
+## Day 4 — 2026-12-18
+
+Day 4 work was done on the same calendar day as Day 3.
+
+**Hours worked:** 
+
+**Shipped today:**
+
+- Shareable reports: "Generate shareable report" sends the checked workload to the server, which recomputes every figure, freezes it as a versioned snapshot and returns a link at `/report/[id]` with an unguessable 14-character ID.
+- The report page: header with reference and dates, executive summary, workload profile, spend breakdown, model comparison with evidence labels, strategies with complexity and what each rests on, the three scenarios, methodology with dated pricing sources, and recommendations written from the figures. It prints cleanly for Save as PDF.
+- Privacy: a separate public schema checked on every read, workload names only if ticked, no description, no browser IDs, read-only routes, and no names in link previews.
+- Storage behind one interface: Supabase tables and a migration (row-level security, no public policies, reports cannot be updated), and a local folder for development. Without either, the routes say storage is not set up.
+- Sharing: copy link with a fallback, the browser's share sheet where it exists, an email-app link, and server email through Resend that is switched off until it has a key.
+- Meterline consultation form on the report page: required name, work email and consent, optional details, a bot trap, rate limit, 24-hour duplicate check, and the report's headline figures stored with it. No lead score.
+- Link previews: title, description, canonical URL, noindex and a generated preview image with figures only.
+- Tests: 217 unit tests and 48 browser tests pass; types, lint and the production build pass.
+
+**Learned:**
+
+- Recomputing the report on the server, rather than saving what the browser shows, means no one can post made-up savings under the COSTIQ name.
+- With streaming pages, a missing report cannot return a 404 status once the page shell has been sent; Next.js keeps 200 and adds noindex.
+- The preview image renderer supports only part of CSS: a `double` border broke it, and the error only showed in the server log.
+
+**Stuck on:**
+
+- No Supabase project or Resend account is connected yet, so reports and requests are stored only locally, and email is off.
+- Rate limits are still in server memory.
+- Not deployed yet.
+
+**Tomorrow:**
+
+- Connect Supabase and run the migration, then move the rate limits and AI spending cap into the database.
+- First deployment and a Lighthouse run on the live site.

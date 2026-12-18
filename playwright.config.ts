@@ -15,6 +15,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     timeout: 120_000,
     // A placeholder so the plain-English box is switched on. Tests mock /api/intake, so it is never sent anywhere.
-    env: { AI_API_KEY: "e2e-placeholder-not-a-real-key", AI_PROVIDER: "anthropic" },
+    env: { AI_API_KEY: "e2e-placeholder-not-a-real-key", AI_PROVIDER: "anthropic", LOCAL_DATA_DIR: "test-results/e2e-data" },
   },
 });

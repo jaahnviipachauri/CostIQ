@@ -16,6 +16,7 @@ import { ModelComparison } from "./ModelComparison";
 import { OpportunityPanels } from "./OpportunityPanels";
 import { ResultsOverview } from "./ResultsOverview";
 import { SavingsChart } from "./SavingsChart";
+import { ShareReportPanel } from "./ShareReportPanel";
 import { ScenarioSimulator } from "./ScenarioSimulator";
 import { Transparency } from "./Transparency";
 
@@ -118,6 +119,12 @@ export function OptimisationResults({
         simulation={simulation}
         assumptions={assumptions}
         catalogue={catalogue}
+      />
+      <ShareReportPanel
+        lines={lines}
+        names={names}
+        scenario={scenario}
+        assumptions={assumptions}
       />
     </section>
   );

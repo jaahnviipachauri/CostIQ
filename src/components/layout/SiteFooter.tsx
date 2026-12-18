@@ -31,7 +31,10 @@ export function SiteFooter() {
             A free tool from Meterline, a fictional company created for a web development assignment. Meterline sells
             committed LLM capacity and request routing.
           </p>
-          <p>Form entries stay in your browser. Plain-English descriptions are sent to Anthropic to fill in the form and are not stored.</p>
+          <p>
+            Form entries stay in your browser unless you make a shareable report, which stores figures but never your description. Plain-English
+            descriptions are sent to Anthropic to fill in the form and are not stored.
+          </p>
         </div>
       </div>
     </footer>

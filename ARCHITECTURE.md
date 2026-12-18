@@ -87,9 +87,32 @@ The rate limit and budget are kept in server memory for now (`src/lib/server/mem
 
 **Results dashboard.** `src/components/results/` renders, in order: the cost overview, the Meterline or small-bill note, the scenario simulator, a waterfall chart from current to optimised cost, one panel per strategy (saving, applicability per workload, difficulty, what it rests on, evidence type), the model comparison (top suggestions, then a table filtered by provider and quality setting) and a section listing price sources, benchmarks, assumptions, what needs testing and the formulas. It appears below the form after Calculate and follows every edit.
 
+**Shareable reports.** The flow:
+
+1. After Calculate, the visitor presses Generate shareable report (`src/components/results/ShareReportPanel.tsx`). The browser sends `POST /api/reports` with the checked form lines, the scenario and assumptions on screen, and line names with an `includeNames` flag (off by default). The plain-English description is never sent.
+2. `createReport` (`src/lib/server/report-handlers.ts`) rate-limits by IP hash (20 an hour, in memory), caps the body at 16 KB and validates it with a strict Zod schema (`src/lib/report/request.ts`). Unknown fields are refused, so the browser cannot supply figures.
+3. `buildReport` (`src/lib/report/build.ts`) recomputes everything on the server with the same engine as the dashboard: current cost per line, comparison rows, the simulation for the chosen scenario and all three named scenarios, strategy totals, dated sources and benchmarks, and a short recommendation list written from the figures. Names are cleaned of control characters, or replaced by "Workload 1" and so on. The browser's line IDs are dropped.
+4. The result is a `PublicReport` (`src/lib/report/snapshot.ts`), version 1, which must pass its own strict schema before it is saved. It is a snapshot: the page renders stored figures and never recomputes, so a report keeps its numbers when prices change, and it records the catalogue date it used.
+5. The ID is 14 characters from a 32-letter alphabet without look-alike characters (about 70 bits from `crypto.getRandomValues`), so reports cannot be found by guessing. The printed reference, such as `CIQ-7K2M-9QXA`, is derived from it.
+
+**Storage** (`src/lib/server/store.ts`). One `Store` interface with three backends. Supabase is used when `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set; the tables are in `supabase/migrations/0001_reports_and_leads.sql`, with row-level security on and no policies (only the server key can read or write) and a trigger that refuses updates to reports. Without Supabase, a local folder is used in `next dev` (`./.data`) or when `LOCAL_DATA_DIR` is set; files are written with an exclusive flag so a report is never overwritten. Otherwise there is no store, and the report, email and contact routes answer `503 not-configured`, which the page shows as such. The local folder is not public hosting: it exists only on that machine.
+
+**Public and private data.** The `PublicReport` holds only figures, model names, strategy text, sources and, if chosen, workload names. Every read goes through `toPublicReport`, which parses the stored value against the strict public schema and returns null if it has any extra field, so a backend row with other data in it is not served (404). `GET /api/reports/[id]` returns `{ ok, report }` and nothing else, checks the ID format first (400), and there are no PUT, PATCH or DELETE handlers (405). Leads live in their own table or folder and no route returns them.
+
+**Report page** (`src/app/report/[reportId]/page.tsx`). Partly prerendered: the desk background is static and the report streams in inside a Suspense boundary. `loadReport` (`src/lib/server/load-report.ts`) is wrapped in React `cache`, so the page, metadata and preview image share one read. Sections A to I are in `src/components/report/ReportDocument.tsx`, on the same invoice sheet as the landing page. Print styles hide the site header, footer, desk and share panels, so Save as PDF gives a clean document. A missing report shows the segment's not-found page; because it is streamed, the HTTP status stays 200 with a `noindex` tag, which is how Next.js handles not-found after streaming starts.
+
+**Sharing.** `ShareControls` builds the absolute link in the browser, copies it with the Clipboard API (selecting the text for a manual copy if that fails), shows a Share button only where `navigator.share` exists, offers a `mailto:` link and a print button. `EmailReportForm` appears only when email is configured.
+
+**Email** (`src/lib/server/email.ts`). `POST /api/reports/[id]/email` takes only a recipient address. The message is fixed: the report link, reference and headline figures, never the workload names. It is sent through Resend's HTTP API with a 10-second timeout and counts as sent only when Resend returns a message ID. 5 emails per IP an hour. The address is not stored by COSTIQ.
+
+**Consultation requests.** `POST /api/leads` validates name, work email and consent (required), and company, role, spend band, interest and message (optional), with a hidden field that bots fill. Requests are deduplicated for 24 hours by a hash of email and report ID, limited to 5 per IP an hour, and stored with the linked report's headline figures (spend, saving, number of workloads, providers, strategies that apply). There is no lead score. Errors are logged without any field values.
+
+**Link previews.** Report pages set a title with the reference, a description built from figures only, a canonical URL, Open Graph and Twitter tags, and `noindex, nofollow`, since reports are shared by link rather than published. `opengraph-image.tsx` draws a 1200×630 card with the brand, reference, monthly spend and estimated saving. `APP_URL` sets the base for absolute URLs.
+
 ## Planned
 
-**Reports and leads.** Supabase will hold two tables, `reports` and `leads`. Email and company will be stored only in `leads`, so a public report cannot reveal them. Only the server will access the database, and row-level security will have no public access rules. No tables or Supabase project exist yet.
+- Database-backed rate limits and the AI spending cap, shared across server copies.
+- The price-drop signup below $50.
 
 ## Security
 
@@ -103,9 +126,20 @@ In place:
 - AI replies are validated before anyone sees them, and the description is fenced so text inside it cannot close the fence.
 - 10 descriptions per visitor per hour and $2 a day for everyone, in server memory.
 
-Planned before the AI or database features go live:
+- Reports: strict request schema, server-side recomputation, a public schema checked on every read, unguessable IDs, no update or delete routes, and a database trigger that refuses updates.
+- Leads and email: validated input, a bot trap, deduplication, and no field values in logs. The Supabase and Resend keys are read only on the server.
+- Limits per IP address per hour, in server memory: 20 reports, 5 emails, 5 consultation requests.
 
-- The same hourly limits and daily budget in the database, so they hold across every server copy: 10 intakes, 5 leads and 20 reports per IP address per hour. If the budget cannot be checked, the AI call is refused.
+Known limits:
+
+- The rate limits are in server memory, so they protect one server process. They need to move to the database before heavy public use.
+- Anyone with a report link can read it; links are not secret from people they are forwarded to.
+- The email endpoint can send the fixed message to any address, limited to 5 an hour per IP.
+- The Supabase backend has not yet been run against a real project.
+
+Planned before the AI feature goes live:
+
+- The same hourly limits and daily budget in the database, so they hold across every server copy. If the budget cannot be checked, the AI call is refused.
 
 ## At 10,000 workloads a day
 

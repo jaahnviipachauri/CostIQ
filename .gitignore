@@ -11,3 +11,6 @@ playwright-report/
 next-env.d.ts
 .claude/
 graphify-out/
+
+# Local report and lead storage (development only)
+.data/

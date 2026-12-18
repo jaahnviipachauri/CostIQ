@@ -4,10 +4,10 @@ const STEPS = [
   { code: "03", label: "Cost", live: true },
   { code: "04", label: "Compare", live: true },
   { code: "05", label: "Optimise", live: true },
-  { code: "06", label: "Share", live: false },
+  { code: "06", label: "Share", live: true },
 ];
 
-/** Where the workload page sits in the audit. Step 06 is still being built and says so. */
+/** Where the workload page sits in the audit. A step marked not live says "(soon)". */
 export function StepBar() {
   return (
     <nav aria-label="Audit steps" className="border-y border-hairline">
