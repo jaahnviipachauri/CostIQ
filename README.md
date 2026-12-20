@@ -76,9 +76,35 @@ Copy `.env.example` to `.env.local`. Every value is used only on the server, and
 
 **Setting up storage.** Create a Supabase project, run the files in `supabase/migrations` in its SQL editor, in order (`0001`, then `0002`, which gives the server key access to the tables), then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, `npm run dev` saves reports and requests as JSON in `./.data` (ignored by Git), and a production build saves nothing and says so.
 
+## Deploying to Vercel
+
+1. Import the GitHub repository in Vercel (Add New → Project). The defaults are right: framework Next.js, build `next build`, Node.js 22 or later. No `vercel.json` is needed.
+2. In Project → Settings → Environment Variables, add for Production:
+   - `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (the secret key, server only) for reports and consultation requests. The migrations in `supabase/migrations` must have been run on that project.
+   - `APP_URL`: the production address, such as `https://costiq.vercel.app`, once you know it. Without it, link previews use the address Vercel provides.
+   - Optional: `RESEND_API_KEY` and `REPORT_EMAIL_FROM` to email report links.
+   - Leave `LOCAL_DATA_DIR` unset. `AI_API_KEY` can be set, but plain-English entry stays off in Vercel production until the database-backed spending cap exists.
+   - Never use a `NEXT_PUBLIC_` prefix for any of these.
+3. Deploy, then redeploy once after setting `APP_URL`.
+4. Check: the landing page, `/workload` (calculate a workload), `/models`, `/api/health` (should report the database as configured), generating a report and opening its link in a private window.
+
+## Limitations
+
+- Plain-English entry is off on the live site until the AI spending cap and rate limits move from server memory to the database.
+- Rate limits are in server memory, so on Vercel each server copy has its own.
+- Email needs a Resend account and a verified sending domain.
+- Committed-capacity discounts are not modelled: no verified prices exist.
+- Prices are a dated snapshot (16 December 2026) and need checking by hand.
+
+## Future improvements
+
+- Database-backed rate limits and AI spending cap, then plain-English entry on the live site.
+- A price-drop signup for small bills.
+- Scheduled checks that flag provider price changes.
+
 ## Built with
 
-Next.js, React, TypeScript in strict mode, Tailwind CSS, Zod, Lucide icons, the Anthropic TypeScript SDK, Vitest and Playwright. Supabase is planned for storage and Vercel for hosting.
+Next.js, React, TypeScript in strict mode, Tailwind CSS, Zod, Lucide icons, the Anthropic TypeScript SDK, Vitest and Playwright. Supabase for storage and Vercel for hosting.
 
 ## Documents
 

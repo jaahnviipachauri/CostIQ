@@ -11,8 +11,18 @@ const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500", "600"] });
 
-/** Absolute links in previews need the public address. APP_URL is set per deployment; localhost is only a fallback for development. */
-const siteUrl = process.env.APP_URL && URL.canParse(process.env.APP_URL) ? process.env.APP_URL : "http://localhost:3000";
+/**
+ * Absolute links in previews need the public address. APP_URL wins when set; on Vercel without it, the project's
+ * production domain (or this deployment's address) that Vercel provides; localhost only in development.
+ */
+function publicSiteUrl(): string {
+  const configured = process.env.APP_URL?.trim();
+  if (configured && URL.canParse(configured)) return configured;
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (vercelHost) return `https://${vercelHost}`;
+  return "http://localhost:3000";
+}
+const siteUrl = publicSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

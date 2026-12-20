@@ -14,3 +14,8 @@ graphify-out/
 
 # Local report and lead storage (development only)
 .data/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tmp
