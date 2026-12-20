@@ -127,3 +127,41 @@ Day 4 work was done on the same calendar day as Day 3.
 
 - Connect Supabase and run the migration, then move the rate limits and AI spending cap into the database.
 - First deployment and a Lighthouse run on the live site.
+
+## Day 5 — 2026-12-20
+
+**Hours worked:** 
+
+**Objective:** Turn the working app into a polished, consistent product: a new visual identity, refined pages, purposeful motion, and a full round of checks, without changing how anything is calculated.
+
+**Shipped today:**
+
+- New visual identity, Editorial Intelligence: a dark ledger in warm near-black, bone text and one signal red, with copper for advisories. Every text pair was checked for contrast; the brief's red (#D95736) was lightened slightly to #E26A49 because it reached only 4.2:1 on the cards. No blue, teal, green or purple.
+- New type system: Instrument Serif for headings, Inter for interface text, IBM Plex Mono for figures.
+- The design lives in tokens (colours, radii, shadows, fonts), so the whole app changed without touching component logic. Printing and Save as PDF switch the tokens back to ink on white; report emails stay light because many mail apps mangle dark backgrounds.
+- New hero: "Your AI spending. Under control.", the supporting line, two calls to action, and the COSTIQ Intelligence Pulse, which draws the landing sample's monthly cost stepping down strategy by strategy, from the cost engine's sample audit.
+- Motion: the headline rises line by line, supporting text and buttons follow in sequence, the pulse's scan line crosses once on load and again only when the sample changes, landing sections rise in as they scroll into view (CSS scroll timelines, no script), and strategy and suggestion cards lift on hover. All of it is off under reduced motion and in print.
+- Icons, the report preview image and the browser theme colour follow the new palette.
+- Tests: 219 unit tests and 56 browser tests (desktop and phone) pass, including a new one for the hero and the pulse's figures. Types, lint and the production build pass.
+
+**Checked by hand in the browser:**
+
+- Landing, workload, results, report and price pages at 1440, 963, 768 and 375 pixels wide: no sideways scrolling; wide tables scroll inside their own frame.
+- A 50,000-request Claude Opus 5.5 workload priced at $900 a month ($400 input, $500 output), matching the list prices.
+- The phone menu, and no console errors.
+- The report in print mode (Playwright print emulation): white page, dark ink, red only on the saving, site header and footer hidden.
+- The built browser files, made with the real `.env.local`, contain neither the Supabase address nor its secret key.
+
+**Learned:**
+
+- Keeping the token names from the paper design (paper, ink, redline) made a full retheme a change of about forty values instead of edits to every component.
+- A brand colour often needs adjusting for dark backgrounds: the same red that reads well on paper falls below contrast for small text on near-black.
+
+**Stuck on:**
+
+- Plain-English entry still has not run against the real API (no `AI_API_KEY`), so the analysis pulse was checked only by the browser tests.
+- Resend is not configured, so email sending is untested beyond the stubbed provider.
+
+**Tomorrow:**
+
+- Day 6: Vercel deployment, production environment variables, live URL testing, SEO and metadata checks, demo preparation.

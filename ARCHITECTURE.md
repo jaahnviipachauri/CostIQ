@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the app at the end of Day 2. Anything marked **planned** does not exist yet.
+This describes the app at the end of Day 5. Anything marked **planned** does not exist yet.
 
 ## Overview
 
@@ -38,7 +38,9 @@ Solid lines work today. Dotted lines are planned.
 | `src/lib/server` | Code that must never reach the browser |
 | `src/lib/brand.ts` | Name, wording, colours and logo shape |
 
-Colours used by the pages are in `src/app/globals.css`. To rename the product, change `brand.ts`.
+Colours, radii, shadows and fonts are tokens in `src/app/globals.css`. The token names come from the original paper invoice (`paper` is now the ledger sheet, `recessed` a card, `ink` the main text), so the dark theme is a change of values, not of components. A `@media print` block sets the same tokens back to ink on white. `brand.ts` holds the name, wording and the colours CSS cannot reach (icons, preview images); emails use its light `PRINT_COLORS`, because many mail apps mangle dark backgrounds. To rename the product, change `brand.ts`.
+
+**Motion.** `MotionRoot` wraps the app in `motion`'s `LazyMotion` and `MotionConfig reducedMotion="user"`. Small, frequent motion is CSS (`enter`, `line-reveal`, `reveal`, `page-enter`, `pulse-scan` in `globals.css`), applied only under `prefers-reduced-motion: no-preference` and switched off in print. The landing sections use a scroll-driven `reveal` (CSS view timelines), so no script runs on scroll; browsers without view timelines show the finished section. Figures that change (`Ticker`), chart bars (`GrowBar`) and the hero's Intelligence Pulse use `motion`. The pulse (`src/components/motion/IntelligencePulse.tsx`) draws the landing sample's monthly cost as a stepped signal from the engine's sample audit, behind a scan line that crosses once on load and again only when the sample changes. The analysis pulse (`AnalysisPulse`) appears only while a description is really being analysed and shows elapsed seconds, not invented steps.
 
 ## What works today
 

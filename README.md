@@ -6,11 +6,11 @@ COSTIQ helps developers, founders and engineering teams see what their LLM usage
 
 ## Status
 
-Last updated on 18 December 2026 (Day 4 work).
+Last updated on 20 December 2026 (Day 5 work).
 
 | Feature | Status |
 |---|---|
-| Landing page as a sample invoice: Line 00 description box, red-pen review, strategy diff, sample workloads, all priced by the real engine and labelled as samples | Working |
+| Landing page as a dark sample ledger: hero with the Intelligence Pulse, Line 00 description box, red-pen review, strategy diff, sample workloads, all priced by the real engine and labelled as samples | Working |
 | Manual workload form: up to 10 lines, validation, saved in the browser | Working |
 | Plain-English workload entry: Claude fills the form, you review marked values, then calculate | Built and tested with recorded replies; not yet run against the real API. Needs `AI_API_KEY`. Stays off on the live site until the shared spending cap exists |
 | Current cost per workload: tokens, input and output cost, month, year and per request, updating as you edit | Working |
@@ -31,6 +31,10 @@ Last updated on 18 December 2026 (Day 4 work).
 | Deployment | Not deployed |
 
 The savings panel on the landing page is labelled sample data. It uses invented volumes with real list prices.
+
+## Design
+
+Editorial Intelligence: a dark ledger in warm near-black (`#111111`), bone text (`#F3F0E8`) and one signal red (`#E26A49`, a slightly lighter take on the brief's `#D95736` so small red text passes contrast on the cards), with copper (`#C58D63`) for advisories. No blue, teal, green or purple. Headings are Instrument Serif, interface text Inter, figures IBM Plex Mono. Every colour, radius and shadow is a token in `src/app/globals.css`; printing and Save as PDF switch the same tokens to ink on white. Motion uses one timing scale (`TIMING` in `src/lib/motion.ts`), moves only opacity and transform, and is finished and still under reduced motion and in print.
 
 ## Quick start
 
