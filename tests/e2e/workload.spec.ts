@@ -187,6 +187,20 @@ test("the hero states the promise and its pulse draws the same sample the subtot
   await expect(page.getByRole("complementary", { name: "Sample subtotal" }).getByText("$91.49").first()).toBeAttached();
 });
 
+test("the desk's flickering grid runs only where the desk shows, hidden from screen readers", async ({ page }) => {
+  await page.goto("/");
+  const width = page.viewportSize()?.width ?? 0;
+  const canvas = page.locator(".desk-mat canvas");
+  if (width >= 1024) {
+    await expect(canvas).toHaveCount(1);
+    await expect(canvas).toHaveAttribute("aria-hidden", "true");
+    await expect(canvas).toHaveCSS("pointer-events", "none");
+  } else {
+    // On phones the sheet covers the desk, so nothing is drawn behind it.
+    await expect(canvas).toHaveCount(0);
+  }
+});
+
 test("a description typed on the landing page is analysed on the workload page, never put in the URL", async ({ page }) => {
   await mockIntake(page, 200, extracted);
   const text = "We run a chatbot with 50,000 requests a month on GPT-6.1 Terra.";

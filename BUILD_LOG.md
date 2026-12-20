@@ -140,9 +140,9 @@ Day 4 work was done on the same calendar day as Day 3.
 - New type system: Instrument Serif for headings, Inter for interface text, IBM Plex Mono for figures.
 - The design lives in tokens (colours, radii, shadows, fonts), so the whole app changed without touching component logic. Printing and Save as PDF switch the tokens back to ink on white; report emails stay light because many mail apps mangle dark backgrounds.
 - New hero: "Your AI spending. Under control.", the supporting line, two calls to action, and the COSTIQ Intelligence Pulse, a ledger strip of the landing sample: one row per strategy, the remaining cost as a thin ink bar and each cut struck through in red pen, from the cost engine's sample audit. A first version as an area chart with a gradient fill looked like a generic dashboard, so it was redrawn to match the ledger.
-- Motion: the headline rises line by line, supporting text and buttons follow in sequence, the pulse's red strikes draw row by row on load and again only when the sample changes, landing sections rise in as they scroll into view (CSS scroll timelines, no script), and strategy and suggestion cards lift on hover. All of it is off under reduced motion and in print.
+- Motion: the headline rises line by line, supporting text and buttons follow in sequence, the pulse's red strikes draw row by row on load and again only when the sample changes, landing sections rise in as they scroll into view (CSS scroll timelines, no script), strategy and suggestion cards lift on hover, and the desk behind the landing page has a flickering grid adapted from a 21st.dev component, recoloured to the palette, slowed to 12 frames a second and paused when hidden. All of it is off under reduced motion and in print.
 - Icons, the report preview image and the browser theme colour follow the new palette.
-- Tests: 219 unit tests and 56 browser tests (desktop and phone) pass, including a new one for the hero and the pulse's figures. Types, lint and the production build pass.
+- Tests: 219 unit tests and 58 browser tests (desktop and phone) pass, including new ones for the hero, the pulse's figures and the desk grid. Types, lint and the production build pass.
 
 **Checked by hand in the browser:**
 
