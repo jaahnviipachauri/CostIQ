@@ -2,12 +2,12 @@ import { MODELS } from "@/lib/catalog/models";
 import { SCORES } from "@/lib/catalog/tiers";
 
 /** The four inks the invoice is printed in, as a press would check them. */
-const INKS = ["#141413", "#5a564f", "#8f6012", "#c82a14"];
+const INKS = ["#f3f0e8", "#a6a198", "#c58d63", "#e26a49"];
 
 /** A press registration target and ink swatches, printed in the right margin above the savings ticker. Decorative. */
 export function RegistrationStrip() {
   return (
-    <div aria-hidden="true" data-print="hide" className="desk-chrome mb-5 hidden items-center gap-2 text-[#787166] xl:flex print:hidden">
+    <div aria-hidden="true" data-print="hide" className="desk-chrome mb-5 hidden items-center gap-2 text-chrome xl:flex print:hidden">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="0.75">
         <circle cx="7" cy="7" r="4" />
         <path d="M7 0v14M0 7h14" />
@@ -35,13 +35,13 @@ export function TitleBlock() {
     <div
       aria-hidden="true"
       data-print="hide"
-      className="desk-chrome pointer-events-none fixed bottom-5 right-4 -z-10 hidden w-52 whitespace-nowrap border border-[#787166] font-mono text-[0.5rem] tracking-[0.06em] text-[#5a564f] opacity-45 xl:block print:hidden"
+      className="desk-chrome pointer-events-none fixed bottom-5 right-4 -z-10 hidden w-52 whitespace-nowrap border border-chrome font-mono text-[0.5rem] tracking-[0.06em] text-ink-soft opacity-45 xl:block print:hidden"
     >
       <dl className="grid grid-cols-2">
         {cells.map(([label, value], index) => (
           <div
             key={label}
-            className={`flex gap-1.5 px-1.5 py-1 ${index % 2 === 0 ? "border-r border-[#787166]" : ""} ${index > 1 ? "border-t border-[#787166]" : ""} ${index === cells.length - 1 ? "col-span-2 border-r-0" : ""}`}
+            className={`flex gap-1.5 px-1.5 py-1 ${index % 2 === 0 ? "border-r border-chrome" : ""} ${index > 1 ? "border-t border-chrome" : ""} ${index === cells.length - 1 ? "col-span-2 border-r-0" : ""}`}
           >
             <dt>{label}</dt>
             <dd>{value}</dd>
@@ -108,7 +108,7 @@ export function ParetoMat() {
       width={W}
       height={H}
       viewBox={`0 0 ${W} ${H}`}
-      className="desk-chrome pointer-events-none fixed bottom-5 left-4 -z-10 hidden text-[#787166] opacity-[0.28] min-[1400px]:block print:hidden"
+      className="desk-chrome pointer-events-none fixed bottom-5 left-4 -z-10 hidden text-chrome opacity-[0.28] min-[1400px]:block print:hidden"
       fill="none"
       stroke="currentColor"
     >

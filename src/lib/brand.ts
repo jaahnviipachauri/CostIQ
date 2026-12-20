@@ -3,8 +3,11 @@ export const BRAND = {
   name: "COSTIQ",
   category: "AI Cost Intelligence & LLM Optimisation Platform",
   tagline: "Spend Smarter. Infer Better.",
-  headline: "Your LLM bill is bloated. Let’s redline it.",
-  supporting: "Understand your AI spend. Find smarter models. Unlock hidden savings.",
+  headline: "Your AI spending. Under control.",
+  /** The headline broken where it should break, for the line-by-line reveal. */
+  headlineLines: ["Your AI spending.", "Under control."],
+  supporting:
+    "Understand your LLM API costs, compare models, uncover hidden inefficiencies and discover smarter ways to spend.",
   primaryCta: "Run cost audit",
   secondaryCta: "Run your own audit",
   trust: "Free analysis. No account required. No email until you see your results.",
@@ -12,8 +15,23 @@ export const BRAND = {
 
 /** Matches the tokens in globals.css, for places CSS cannot reach. */
 export const BRAND_COLORS = {
-  background: "#F6F2EA",
+  background: "#111111",
+  sheet: "#1B1B1B",
+  border: "#34312E",
+  text: "#F3F0E8",
+  textSoft: "#A6A198",
+  accent: "#E26A49",
+} as const;
+
+/**
+ * Light colours for paper and email clients, where a dark page is unreliable: many mail apps invert or strip
+ * dark backgrounds. The red is darker so white text on it passes contrast.
+ */
+export const PRINT_COLORS = {
+  background: "#FAF8F4",
+  border: "#D4CCC0",
   text: "#141413",
+  textSoft: "#5A564F",
   accent: "#C82A14",
 } as const;
 

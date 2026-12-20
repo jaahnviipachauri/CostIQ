@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Serif, Inter } from "next/font/google";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BRAND, BRAND_COLORS } from "@/lib/brand";
 import "./globals.css";
 
-const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], weight: ["400", "500"] });
-const plexSans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
+/* Editorial headings in Instrument Serif (one weight: hierarchy comes from size, not bold), interface text in Inter, figures in Plex Mono. */
+const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], style: ["normal", "italic"], weight: "400" });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 /** Absolute links in previews need the public address. APP_URL is set per deployment; localhost is only a fallback for development. */
@@ -23,7 +24,7 @@ export const viewport: Viewport = { themeColor: BRAND_COLORS.background };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${instrument.variable} ${inter.variable} ${plexMono.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
           Skip to content

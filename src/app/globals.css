@@ -1,58 +1,73 @@
 @import "tailwindcss";
 
 /*
- * Swiss audit ledger. Paper and ink, one red pen.
- * No blue, green or purple anywhere: savings are carbon ink, waste and the primary action are auditor red.
- * The older token names (bg, surface, accent…) are kept so the working app picks up the palette unchanged.
+ * Editorial Intelligence. A dark ledger: warm near-black, bone ink, one signal red.
+ * No blue, teal, green or purple anywhere: savings are bone ink, waste and the primary action are signal red.
+ * The token names (paper, ink, redline…) are kept from the paper invoice so every component picks up the
+ * palette unchanged. "paper" is now the ledger sheet, "recessed" a card or inset, "ink" the main text.
+ * Every text pair below was checked: bone on sheet 15:1, soft ink on card 6.4:1, signal on card 5:1,
+ * sheet text on a signal button 5:1, control outlines 3.4:1.
  */
 @theme {
   --color-*: initial;
 
-  --color-desk: #e6e1d8;
-  --color-desk-dot: #d8d1c5;
-  --color-paper: #faf8f4;
-  --color-recessed: #f1ede5;
-  --color-workbench: #f6f2ea;
-  --color-hairline: #d4ccc0;
-  --color-rule: #e5dfd5;
-  --color-ink: #141413;
-  --color-ink-soft: #5a564f;
-  --color-redline: #c82a14;
-  --color-redline-hover: #a1210f;
-  --color-diff-del: #fbeae6;
-  --color-advisory: #f6efe0;
-  --color-advisory-ink: #8f6012;
+  --color-desk: #111111;
+  --color-desk-dot: #1b1b1b;
+  --color-paper: #1b1b1b;
+  --color-recessed: #201f1d;
+  --color-workbench: #111111;
+  --color-hairline: #34312e;
+  --color-rule: #2a2826;
+  --color-ink: #f3f0e8;
+  --color-ink-soft: #a6a198;
+  --color-redline: #e26a49;
+  --color-redline-hover: #ec7f60;
+  --color-diff-del: #3a1e17;
+  --color-advisory: #2a2219;
+  --color-advisory-ink: #c58d63;
 
-  --color-bg: #f6f2ea;
-  --color-bg-raised: #f1ede5;
-  --color-surface: #faf8f4;
-  --color-line: #d4ccc0;
-  /* Input outlines need 3:1 against paper, which the hairline does not reach. */
-  --color-control: #857c70;
-  --color-text: #141413;
-  --color-text-soft: #5a564f;
-  --color-accent: #c82a14;
-  --color-accent-soft: #f6efe0;
-  --color-success: #141413;
-  --color-warning: #8f6012;
-  --color-error: #c82a14;
+  /* Desk furniture: index tabs, the sheets under the ledger, margin marks. */
+  --color-cardstock: #232220;
+  --color-cardstock-alt: #1e1d1b;
+  --color-cardstock-hover: #2b2927;
+  --color-sheet-back: #171615;
+  --color-chrome: #5e5953;
+
+  --color-bg: #111111;
+  --color-bg-raised: #1b1b1b;
+  --color-surface: #1b1b1b;
+  --color-line: #34312e;
+  /* Input outlines need 3:1 against the sheet, which the hairline does not reach. */
+  --color-control: #77716a;
+  --color-text: #f3f0e8;
+  --color-text-soft: #a6a198;
+  --color-accent: #e26a49;
+  --color-accent-soft: #2a2219;
+  --color-success: #f3f0e8;
+  --color-warning: #c58d63;
+  --color-error: #e26a49;
 
   --radius-*: initial;
   --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-pop: 4px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-pop: 6px;
 
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --shadow-*: initial;
+  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 24px 48px -24px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 24px -12px rgb(0 0 0 / 0.65);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.75);
+
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     scroll-padding-top: 4.5rem;
   }
 
@@ -137,16 +152,16 @@
  * and composited on its own, so scrolling never repaints it.
  */
 .desk-lamp {
-  background: radial-gradient(ellipse 75% 65% at 50% 22%, #ece7de 0%, #e6e1d8 45%, #d6cfc2 100%);
+  background: radial-gradient(ellipse 75% 65% at 50% 18%, #1c1a18 0%, #141413 45%, #0c0c0c 100%);
 }
 .desk-mat-frame {
   mask-image: linear-gradient(to bottom, transparent 0, black 14%, black 86%, transparent 100%);
 }
 .desk-mat {
   background-image:
-    linear-gradient(to right, rgb(110 102 88 / 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(110 102 88 / 0.16) 1px, transparent 1px),
-    radial-gradient(circle, rgb(110 102 88 / 0.14) 1px, transparent 1.2px);
+    linear-gradient(to right, rgb(243 240 232 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(243 240 232 / 0.045) 1px, transparent 1px),
+    radial-gradient(circle, rgb(243 240 232 / 0.05) 1px, transparent 1.2px);
   background-size:
     120px 120px,
     120px 120px,
@@ -157,16 +172,15 @@
     -12px -12px;
 }
 .desk-grain {
-  opacity: 0.035;
-  mix-blend-mode: multiply;
+  opacity: 0.025;
   background-size: 200px 200px;
-  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .desk-ruler {
   opacity: 0.4;
   background-image:
-    linear-gradient(to bottom, #787166 1px, transparent 1px),
-    linear-gradient(to bottom, #787166 1px, transparent 1px);
+    linear-gradient(to bottom, var(--color-chrome) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-chrome) 1px, transparent 1px);
   background-size:
     6px 12px,
     14px 60px;
@@ -260,6 +274,12 @@ html[data-leaving] .desk-chrome {
     transform: translateY(-2px);
   }
 }
+/* The hero headline rises line by line out of its own mask. */
+@keyframes line-reveal {
+  from {
+    transform: translateY(105%);
+  }
+}
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -286,6 +306,10 @@ html[data-leaving] .desk-chrome {
     animation: enter var(--dur-enter) var(--ease-out-mech) backwards;
     animation-delay: var(--enter-delay, 0ms);
   }
+  .line-reveal {
+    animation: line-reveal var(--dur-reveal) var(--ease-out-mech) backwards;
+    animation-delay: calc(var(--line, 0) * 90ms);
+  }
   .enter-quick {
     animation: enter-quick var(--dur-micro) ease-out backwards;
   }
@@ -301,6 +325,26 @@ html[data-leaving] .desk-chrome {
   }
 }
 
+/*
+ * Landing sections rise into place as they scroll in. Scroll-driven, so it runs on the compositor with no
+ * script; browsers without view timelines, reduced motion and print simply show the finished section.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pulse-scan {
     display: none;
@@ -310,7 +354,49 @@ html[data-leaving] .desk-chrome {
 @media print {
   .enter,
   .enter-quick,
+  .line-reveal,
+  .reveal,
   .page-enter {
     animation: none !important;
+  }
+}
+
+/*
+ * Paper is light. Printing (and Save as PDF) swaps the dark ledger back to ink on white, so reports
+ * print readably and without a page of black toner.
+ */
+@media print {
+  :root {
+    color-scheme: light;
+    --color-desk: #ffffff;
+    --color-desk-dot: #ffffff;
+    --color-paper: #ffffff;
+    --color-recessed: #f4f1eb;
+    --color-workbench: #ffffff;
+    --color-hairline: #cfc7b9;
+    --color-rule: #e5dfd5;
+    --color-ink: #141413;
+    --color-ink-soft: #5a564f;
+    --color-redline: #c82a14;
+    --color-redline-hover: #a1210f;
+    --color-diff-del: #fbeae6;
+    --color-advisory: #f6efe0;
+    --color-advisory-ink: #8f6012;
+    --color-cardstock: #f4f1eb;
+    --color-cardstock-alt: #f4f1eb;
+    --color-sheet-back: #ffffff;
+    --color-chrome: #787166;
+    --color-bg: #ffffff;
+    --color-bg-raised: #f4f1eb;
+    --color-surface: #ffffff;
+    --color-line: #cfc7b9;
+    --color-control: #857c70;
+    --color-text: #141413;
+    --color-text-soft: #5a564f;
+    --color-accent: #c82a14;
+    --color-accent-soft: #f6efe0;
+    --color-success: #141413;
+    --color-warning: #8f6012;
+    --color-error: #c82a14;
   }
 }

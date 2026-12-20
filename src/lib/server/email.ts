@@ -1,5 +1,5 @@
 import "server-only";
-import { BRAND, BRAND_COLORS } from "@/lib/brand";
+import { BRAND, PRINT_COLORS } from "@/lib/brand";
 import { formatUsd } from "@/lib/format";
 import { reportReference } from "@/lib/report/id";
 import type { PublicReport } from "@/lib/report/snapshot";
@@ -30,15 +30,15 @@ export function reportEmail(report: PublicReport, url: string) {
       : "no saving with the settings used";
   const summary = `Current spend is ${formatUsd(report.totals.monthly)} a month at list prices, with ${saving}. Savings are estimates, not guarantees.`;
   const text = `Someone shared a ${BRAND.name} LLM cost report with you.\n\n${summary}\n\nOpen the report: ${url}\n\nReference ${reference}. ${BRAND.name} by Meterline. You received this because someone entered your address on ${BRAND.name}; no account or mailing list was created.`;
-  const html = `<!doctype html><html><body style="margin:0;background:${BRAND_COLORS.background};font-family:Georgia,serif;color:${BRAND_COLORS.text}">
+  const html = `<!doctype html><html><body style="margin:0;background:#F6F2EA;font-family:Georgia,serif;color:${PRINT_COLORS.text}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FAF8F4;border:1px solid #D4CCC0">
-<tr><td style="padding:28px 32px;border-bottom:3px solid ${BRAND_COLORS.text}"><span style="font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em">${BRAND.name}</span>
-<div style="font-family:'Courier New',monospace;font-size:12px;color:#5A564F;margin-top:6px">Report ${escapeHtml(reference)}</div></td></tr>
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:${PRINT_COLORS.background};border:1px solid ${PRINT_COLORS.border}">
+<tr><td style="padding:28px 32px;border-bottom:3px solid ${PRINT_COLORS.text}"><span style="font-family:Arial,sans-serif;font-weight:700;letter-spacing:.08em">${BRAND.name}</span>
+<div style="font-family:'Courier New',monospace;font-size:12px;color:${PRINT_COLORS.textSoft};margin-top:6px">Report ${escapeHtml(reference)}</div></td></tr>
 <tr><td style="padding:28px 32px"><h1 style="font-size:24px;font-weight:400;margin:0 0 12px">An LLM cost report was shared with you</h1>
 <p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;margin:0 0 24px">${escapeHtml(summary)}</p>
-<a href="${escapeHtml(url)}" style="display:inline-block;background:${BRAND_COLORS.accent};color:#FAF8F4;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px">Open the report</a>
-<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#5A564F;margin:28px 0 0">You received this because someone entered your address on ${BRAND.name}. No account or mailing list was created. ${BRAND.name} is made by Meterline.</p>
+<a href="${escapeHtml(url)}" style="display:inline-block;background:${PRINT_COLORS.accent};color:${PRINT_COLORS.background};font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px">Open the report</a>
+<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:${PRINT_COLORS.textSoft};margin:28px 0 0">You received this because someone entered your address on ${BRAND.name}. No account or mailing list was created. ${BRAND.name} is made by Meterline.</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { subject, text, html };
 }

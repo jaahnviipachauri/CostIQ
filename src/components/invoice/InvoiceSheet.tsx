@@ -5,7 +5,7 @@ function CropMark({ side }: { side: "left" | "right" }) {
   return (
     <span
       aria-hidden="true"
-      className={`desk-chrome pointer-events-none absolute -top-5 hidden size-3 border-t border-[#787166]/60 lg:block print:hidden ${
+      className={`desk-chrome pointer-events-none absolute -top-5 hidden size-3 border-t border-chrome/60 lg:block print:hidden ${
         side === "left" ? "-left-5 border-l" : "-right-5 border-r"
       }`}
     />
@@ -32,20 +32,20 @@ export function InvoiceSheet({
       <div
         aria-hidden="true"
         data-print="hide"
-        className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-10 hidden border border-[#cfc7b9] bg-recessed lg:block"
+        className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-10 hidden border border-hairline bg-sheet-back lg:block"
         style={{ transform: "translate(6px, 6px) rotate(0.35deg)" }}
       />
       <div
         aria-hidden="true"
         data-print="hide"
-        className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-20 hidden border border-[#cfc7b9] bg-[#e9e3d8] lg:block"
+        className="desk-chrome desk-sheet-back pointer-events-none absolute inset-x-0 top-[9px] bottom-[9px] -z-20 hidden border border-rule bg-cardstock-alt lg:block"
         style={{ transform: "translate(-5px, 10px) rotate(-0.22deg)" }}
       />
       {margin}
       <CropMark side="left" />
       <CropMark side="right" />
       <SawtoothEdge side="top" />
-      <div className="relative border-x border-hairline bg-paper shadow-[0_1px_2px_rgb(20_20_19/0.08),0_18px_36px_-14px_rgb(38_32_24/0.14)] print:border-0 print:shadow-none">
+      <div className="relative border-x border-hairline bg-paper shadow-sheet print:border-0 print:shadow-none">
         {children}
       </div>
       <SawtoothEdge side="bottom" />
@@ -70,11 +70,11 @@ export function InvoiceSection({
   const headingId = id ? `${id}-heading` : undefined;
   return (
     <section id={id} aria-labelledby={headingId} className={`border-t border-hairline px-5 py-10 sm:px-10 sm:py-12 ${className}`}>
-      <p className="font-mono text-xs text-ink-soft">{code}</p>
-      <h2 id={headingId} className="mt-2 font-serif text-[1.75rem] leading-tight sm:text-[2.125rem]">
+      <p className="reveal font-mono text-xs text-ink-soft">{code}</p>
+      <h2 id={headingId} className="reveal mt-2 font-serif text-[1.75rem] leading-tight sm:text-[2.125rem]">
         {title}
       </h2>
-      <div className="mt-7">{children}</div>
+      <div className="reveal mt-7">{children}</div>
     </section>
   );
 }

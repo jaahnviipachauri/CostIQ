@@ -1,8 +1,8 @@
 const TABS = [
-  { label: "AUTOPSY", href: "#problem", section: "the red-pen review", fill: "bg-[#efeae0]" },
-  { label: "DIFF", href: "#optimisation", section: "the strategy diff", fill: "bg-[#e9e3d8]" },
-  { label: "RATES", href: "#providers", section: "the rate sheet", fill: "bg-[#efeae0]" },
-  { label: "CASES", href: "#cases", section: "the sample workloads", fill: "bg-[#e9e3d8]" },
+  { label: "AUTOPSY", href: "#problem", section: "the red-pen review", fill: "bg-cardstock" },
+  { label: "DIFF", href: "#optimisation", section: "the strategy diff", fill: "bg-cardstock-alt" },
+  { label: "RATES", href: "#providers", section: "the rate sheet", fill: "bg-cardstock" },
+  { label: "CASES", href: "#cases", section: "the sample workloads", fill: "bg-cardstock-alt" },
 ];
 
 /**
@@ -18,7 +18,7 @@ export function CardstockTabs() {
             <li key={tab.href}>
               <a
                 href={tab.href}
-                className={`flex h-24 w-8 justify-center border border-[#cfc7b9] pr-[13px] ${tab.fill} font-mono text-[0.625rem] tracking-[0.12em] text-ink-soft transition-colors hover:bg-[#e2dbcf] hover:text-ink focus-visible:text-ink`}
+                className={`flex h-24 w-8 justify-center border border-hairline pr-[13px] ${tab.fill} font-mono text-[0.625rem] tracking-[0.12em] text-ink-soft transition-colors hover:bg-cardstock-hover hover:text-ink focus-visible:text-ink`}
                 style={{ writingMode: "vertical-rl" }}
               >
                 {tab.label}
