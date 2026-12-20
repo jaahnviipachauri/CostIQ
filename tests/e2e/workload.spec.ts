@@ -180,8 +180,10 @@ test("the hero states the promise and its pulse draws the same sample the subtot
   await expect(page.getByRole("main").getByRole("link", { name: "How COSTIQ works" })).toHaveAttribute("href", "#how");
 
   // The pulse is drawn from the engine's sample audit, so its figures match the sample subtotal.
-  const pulse = page.getByRole("img", { name: /Sample monthly cost falls from \$1,400 to \$91 as 4 strategies are applied/ });
-  await expect(pulse).toBeVisible();
+  const pulse = page.getByRole("figure", { name: /Intelligence pulse/ });
+  await expect(pulse.getByRole("listitem")).toHaveCount(5);
+  await expect(pulse.getByRole("listitem").nth(1)).toContainText("Model$350−$1,050");
+  await expect(pulse.getByText("$1,400 → $91")).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Sample subtotal" }).getByText("$91.49").first()).toBeAttached();
 });
 
