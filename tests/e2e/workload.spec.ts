@@ -54,7 +54,8 @@ test.afterEach(() => {
 
 test("a visitor goes from the landing page to a saved, priced workload", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("main").getByRole("link", { name: "Run your own audit" }).click();
+  // The hero's call to action; the same link closes the invoice further down.
+  await page.getByRole("main").getByRole("link", { name: "Run your own audit" }).first().click();
   await expect(page).toHaveURL("/workload");
 
   await calculate(page);
@@ -170,6 +171,18 @@ test("the landing invoice prices a sample and follows the strategy toggles", asy
 
   await page.getByRole("button", { name: "Tear off unnecessary spend" }).click();
   await expect(page.getByRole("button", { name: "Restore waste" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the hero states the promise and its pulse draws the same sample the subtotal shows", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your AI spending.Under control.");
+  await expect(page.getByText("Understand your LLM API costs, compare models")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "How COSTIQ works" })).toHaveAttribute("href", "#how");
+
+  // The pulse is drawn from the engine's sample audit, so its figures match the sample subtotal.
+  const pulse = page.getByRole("img", { name: /Sample monthly cost falls from \$1,400 to \$91 as 4 strategies are applied/ });
+  await expect(pulse).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Sample subtotal" }).getByText("$91.49").first()).toBeAttached();
 });
 
 test("a description typed on the landing page is analysed on the workload page, never put in the URL", async ({ page }) => {

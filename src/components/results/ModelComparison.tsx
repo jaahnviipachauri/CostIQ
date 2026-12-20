@@ -31,7 +31,7 @@ function RecommendationCard({
   rank: number;
 }) {
   return (
-    <li className="flex flex-col border-t-2 border-ink bg-paper px-5 py-4">
+    <li className="flex flex-col border-t-2 border-ink bg-paper px-5 py-4 transition-[box-shadow,transform] duration-200 ease-out hover:shadow-lift motion-safe:hover:-translate-y-0.5">
       <p className="font-mono text-xs text-ink-soft">Option {rank}</p>
       <h5 className="mt-1 font-medium">
         {item.model.provider} {item.model.name}
