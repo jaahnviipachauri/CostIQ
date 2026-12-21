@@ -168,7 +168,7 @@ Day 4 work was done on the same calendar day as Day 3.
 
 ## Day 6 — 2026-12-21
 
-**Hours worked:**
+**Hours worked:** 1.25
 
 **Objective:** Put COSTIQ on a public address, check it there, and close the gaps that checking turned up, without changing the design.
 
