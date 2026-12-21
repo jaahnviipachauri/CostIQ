@@ -4,9 +4,11 @@
 
 COSTIQ helps developers, founders and engineering teams see what their LLM usage costs and where a cheaper option would still be good enough. It is a free tool from Meterline, a fictional seller of committed LLM capacity, built for a six-day web development assignment.
 
+**Live site:** https://cost-iq-psi.vercel.app
+
 ## Status
 
-Last updated on 20 December 2026 (Day 5 work).
+Last updated on 21 December 2026 (Day 6 work).
 
 | Feature | Status |
 |---|---|
@@ -23,7 +25,7 @@ Last updated on 20 December 2026 (Day 5 work).
 | Results dashboard: cost overview, waterfall chart, strategy panels, model comparison and a section listing sources and assumptions | Working |
 | Meterline's 20% offer above $1,000 a month and an honest note below $50, shown apart from the savings | Working. The price-drop signup is not built |
 | Committed-capacity discounts | Not included: the catalogue holds no verified committed-use prices |
-| Shareable report at `/report/[id]`: a frozen, read-only snapshot with summary, workload profile, spend breakdown, model comparison, strategies, scenarios, methodology with dated sources, and recommendations. Workload names only if you tick the box | Working with local storage. Needs Supabase for public hosting (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and the migrations in `supabase/migrations`); tested against a real Supabase project from the dev server, not yet deployed |
+| Shareable report at `/report/[id]`: a frozen, read-only snapshot with summary, workload profile, spend breakdown, model comparison, strategies, scenarios, methodology with dated sources, and recommendations. Workload names only if you tick the box | Working with local storage. Needs Supabase for public hosting (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and the migrations in `supabase/migrations`); tested on the live site |
 | Sharing: copy link, the browser's share sheet where it exists, an email-app link, and Save as PDF through the browser's print dialog | Working |
 | Emailing the report link from the server through Resend | Built and tested with a stubbed provider; switched off and labelled as such until `RESEND_API_KEY` and `REPORT_EMAIL_FROM` are set |
 | Link previews: page title, description, canonical URL and a generated preview image with figures only; reports are marked noindex | Working |
@@ -74,7 +76,7 @@ Copy `.env.example` to `.env.local`. Every value is used only on the server, and
 | `RESEND_API_KEY` | Resend key for emailing report links. Server only. Without it the email option says it is not set up |
 | `REPORT_EMAIL_FROM` | Sender, on a domain verified in Resend, such as `COSTIQ <reports@example.com>` |
 
-**Setting up storage.** Create a Supabase project, run the files in `supabase/migrations` in its SQL editor, in order (`0001`, then `0002`, which gives the server key access to the tables), then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, `npm run dev` saves reports and requests as JSON in `./.data` (ignored by Git), and a production build saves nothing and says so.
+**Setting up storage.** Create a Supabase project, run the files in `supabase/migrations` in its SQL editor, in order (`0001`; `0002`, which gives the server key access to the tables; `0003`, which keeps rate limits shared across server copies), then set `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them, `npm run dev` saves reports and requests as JSON in `./.data` (ignored by Git), and a production build saves nothing and says so.
 
 ## Deploying to Vercel
 
@@ -91,7 +93,7 @@ Copy `.env.example` to `.env.local`. Every value is used only on the server, and
 ## Limitations
 
 - Plain-English entry is off on the live site until the AI spending cap and rate limits move from server memory to the database.
-- Rate limits are in server memory, so on Vercel each server copy has its own.
+- Rate limits for reports, emails and consultation requests are kept in Supabase once `0003` has been run; before that, each server copy keeps its own count. The AI spending cap is still in server memory, which is why plain-English entry stays off on the live site.
 - Email needs a Resend account and a verified sending domain.
 - Committed-capacity discounts are not modelled: no verified prices exist.
 - Prices are a dated snapshot (16 December 2026) and need checking by hand.

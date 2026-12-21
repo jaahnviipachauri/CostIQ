@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the app at the end of Day 5. Anything marked **planned** does not exist yet.
+This describes the app at the end of Day 6. Anything marked **planned** does not exist yet.
 
 ## Overview
 
@@ -73,7 +73,7 @@ After the first Calculate, the form re-prices on every edit. If a field becomes 
 
 The provider sits behind one function, `complete(description, signal)`, in the `IntakeDeps` interface. Supporting another provider means writing that function and allowing its name in `intake-env.ts`. The rest of the flow does not change.
 
-The rate limit and budget are kept in server memory for now (`src/lib/server/memory-limits.ts`). That protects one server process, which is fine locally but not on a host that runs several copies. This is why the live site keeps plain-English entry off until the database-backed versions exist.
+The intake rate limit and budget are still kept in server memory (`src/lib/server/memory-limits.ts`). That protects one server process, which is fine locally but not on a host that runs several copies. This is why the live site keeps plain-English entry off until the budget moves to the database too.
 
 **Catalogue.** Prices live in one typed file with a source link and the date checked. `PRICING_SOURCES.md` and `MODEL_TIERS.md` are generated from it, and CI fails if they are out of date.
 
@@ -92,12 +92,12 @@ The rate limit and budget are kept in server memory for now (`src/lib/server/mem
 **Shareable reports.** The flow:
 
 1. After Calculate, the visitor presses Generate shareable report (`src/components/results/ShareReportPanel.tsx`). The browser sends `POST /api/reports` with the checked form lines, the scenario and assumptions on screen, and line names with an `includeNames` flag (off by default). The plain-English description is never sent.
-2. `createReport` (`src/lib/server/report-handlers.ts`) rate-limits by IP hash (20 an hour, in memory), caps the body at 16 KB and validates it with a strict Zod schema (`src/lib/report/request.ts`). Unknown fields are refused, so the browser cannot supply figures.
+2. `createReport` (`src/lib/server/report-handlers.ts`) rate-limits by IP hash (20 an hour, shared through the database; see Limits), caps the body at 16 KB and validates it with a strict Zod schema (`src/lib/report/request.ts`). Unknown fields are refused, so the browser cannot supply figures.
 3. `buildReport` (`src/lib/report/build.ts`) recomputes everything on the server with the same engine as the dashboard: current cost per line, comparison rows, the simulation for the chosen scenario and all three named scenarios, strategy totals, dated sources and benchmarks, and a short recommendation list written from the figures. Names are cleaned of control characters, or replaced by "Workload 1" and so on. The browser's line IDs are dropped.
 4. The result is a `PublicReport` (`src/lib/report/snapshot.ts`), version 1, which must pass its own strict schema before it is saved. It is a snapshot: the page renders stored figures and never recomputes, so a report keeps its numbers when prices change, and it records the catalogue date it used.
 5. The ID is 14 characters from a 32-letter alphabet without look-alike characters (about 70 bits from `crypto.getRandomValues`), so reports cannot be found by guessing. The printed reference, such as `CIQ-7K2M-9QXA`, is derived from it.
 
-**Storage** (`src/lib/server/store.ts`). One `Store` interface with three backends. Supabase is used when `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set; the tables are in `supabase/migrations/0001_reports_and_leads.sql`, with row-level security on and no policies; `0002_server_role_grants.sql` gives the server role select and insert only, and the public roles nothing and a trigger that refuses updates to reports. Without Supabase, a local folder is used in `next dev` (`./.data`) or when `LOCAL_DATA_DIR` is set; files are written with an exclusive flag so a report is never overwritten. Otherwise there is no store, and the report, email and contact routes answer `503 not-configured`, which the page shows as such. The local folder is not public hosting: it exists only on that machine.
+**Storage** (`src/lib/server/store.ts`). One `Store` interface with three backends. Supabase is used when `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set; the tables are in `supabase/migrations/0001_reports_and_leads.sql`, with row-level security on and no policies; `0002_server_role_grants.sql` gives the server role select and insert only, and the public roles nothing and a trigger that refuses updates to reports. `0003_rate_limits.sql` adds the shared rate-limit table and its `take_rate_limit` function, for the server role only. Without Supabase, a local folder is used in `next dev` (`./.data`) or when `LOCAL_DATA_DIR` is set; files are written with an exclusive flag so a report is never overwritten. Otherwise there is no store, and the report, email and contact routes answer `503 not-configured`, which the page shows as such. The local folder is not public hosting: it exists only on that machine.
 
 **Public and private data.** The `PublicReport` holds only figures, model names, strategy text, sources and, if chosen, workload names. Every read goes through `toPublicReport`, which parses the stored value against the strict public schema and returns null if it has any extra field, so a backend row with other data in it is not served (404). `GET /api/reports/[id]` returns `{ ok, report }` and nothing else, checks the ID format first (400), and there are no PUT, PATCH or DELETE handlers (405). Leads live in their own table or folder and no route returns them.
 
@@ -130,11 +130,11 @@ In place:
 
 - Reports: strict request schema, server-side recomputation, a public schema checked on every read, unguessable IDs, no update or delete routes, and a database trigger that refuses updates.
 - Leads and email: validated input, a bot trap, deduplication, and no field values in logs. The Supabase and Resend keys are read only on the server.
-- Limits per IP address per hour, in server memory: 20 reports, 5 emails, 5 consultation requests.
+- Limits per IP address per hour: 20 reports, 5 emails, 5 consultation requests. `src/lib/server/rate-limit.ts` counts them in Supabase through `take_rate_limit`, so every server copy shares one count. Each row holds the endpoint, a SHA-256 hash of the address (never the address) and the time, and rows older than a day are deleted. If the database is missing or the call fails, it falls back to the in-memory count for that copy, so a fault never blocks everyone.
 
 Known limits:
 
-- The rate limits are in server memory, so they protect one server process. They need to move to the database before heavy public use.
+- The AI intake's rate limit and daily budget are still in server memory, so they protect one server process. They need to move to the database before plain-English entry can go live.
 - Anyone with a report link can read it; links are not secret from people they are forwarded to.
 - The email endpoint can send the fixed message to any address, limited to 5 an hour per IP.
 - The Supabase backend has not yet been run against a real project.

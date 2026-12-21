@@ -32,7 +32,7 @@
 
 ## Day 2 — 2026-12-17
 
-**Hours worked:** 
+**Hours worked:** 1.5
 
 **Shipped today:**
 
@@ -64,7 +64,7 @@
 
 ## Day 3 — 2026-12-18
 
-**Hours worked:** 
+**Hours worked:** 1.5
 
 **Shipped today:**
 
@@ -98,7 +98,7 @@
 
 Day 4 work was done on the same calendar day as Day 3.
 
-**Hours worked:** 
+**Hours worked:** 2
 
 **Shipped today:**
 
@@ -130,7 +130,7 @@ Day 4 work was done on the same calendar day as Day 3.
 
 ## Day 5 — 2026-12-20
 
-**Hours worked:** 
+**Hours worked:** 2
 
 **Objective:** Turn the working app into a polished, consistent product: a new visual identity, refined pages, purposeful motion, and a full round of checks, without changing how anything is calculated.
 
@@ -165,3 +165,36 @@ Day 4 work was done on the same calendar day as Day 3.
 **Tomorrow:**
 
 - Day 6: Vercel deployment, production environment variables, live URL testing, SEO and metadata checks, demo preparation.
+
+## Day 6 — 2026-12-21
+
+**Hours worked:**
+
+**Objective:** Put COSTIQ on a public address, check it there, and close the gaps that checking turned up, without changing the design.
+
+The deployment, the live checks and the code below were done late on 20 December, after the Day 5 work. They were written up, checked again and committed on 21 December.
+
+**Shipped:**
+
+- The live site, on Vercel: https://cost-iq-psi.vercel.app. Link previews use the public address Vercel provides when `APP_URL` is not set.
+- Rate limits for reports, report emails and consultation requests can now be counted in Supabase (`supabase/migrations/0003_rate_limits.sql`), so every copy of the server shares one count. If the database call fails, each copy falls back to its own count.
+- The savings figure counts up from zero when it scrolls into view, so a screen reader could read "$0" before that. It now gets the real figure from the start.
+- Basic security headers on every page and API reply.
+- Every base input and output price, for all 25 models, compared again with the provider pages by an automated fetch. All matched.
+
+**Checked on the live site (20 December, before the rate limit, screen reader and header changes):**
+
+- The landing, workload and price pages, the redirects, and the health check, which reports the database as configured.
+- A 50,000-request Claude Opus 5.5 workload: $900 a month, the same as locally.
+- A report saved to Supabase and its public link, preview image and public data: no email, description or key in it.
+- An empty consultation request is refused with field errors, and a missing report returns 404.
+
+**Learned:**
+
+- Vercel can run several copies of the server, so a limit kept in memory protects only one of them.
+
+**Stuck on:**
+
+- The `0003` migration has not been run against a real Postgres database yet; the unit tests use a stand-in for it.
+- Plain-English entry has still not run against the real API, and stays off on the live site until its spending cap moves to the database.
+- Resend is not configured, so report emails are untested beyond the stubbed provider.
