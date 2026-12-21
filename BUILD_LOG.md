@@ -189,12 +189,16 @@ The deployment, the live checks and the code below were done late on 20 December
 - A report saved to Supabase and its public link, preview image and public data: no email, description or key in it.
 - An empty consultation request is refused with field errors, and a missing report returns 404.
 
+**Checked after the redeploy (21 December):**
+
+- The security headers are sent, and the pages and health check respond.
+- The `0003` migration on the real database: of 12 simultaneous calls with a limit of 5, exactly 5 were allowed. A request to the live consultation form is counted in Supabase.
+
 **Learned:**
 
 - Vercel can run several copies of the server, so a limit kept in memory protects only one of them.
 
 **Stuck on:**
 
-- The `0003` migration has not been run against a real Postgres database yet; the unit tests use a stand-in for it.
 - Plain-English entry has still not run against the real API, and stays off on the live site until its spending cap moves to the database.
 - Resend is not configured, so report emails are untested beyond the stubbed provider.
