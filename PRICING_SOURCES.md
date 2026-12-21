@@ -6,7 +6,8 @@ Generated from `src/lib/catalog/models.ts` by `npm run docs:pricing`; do not edi
 
 - Every price was read from the provider page linked beside it on the date shown.
 - On 16 December 2026 the author checked one model per provider by hand against those pages: OpenAI GPT-6.1 Terra, Anthropic Claude Sonnet 5.5, Google Gemini 4 Carbon, Mistral Large 4 and DeepSeek's Flash model. All matched. DeepSeek's page shows the off-peak price; COSTIQ uses the weekly blend described under DeepSeek.
-- Together AI has not yet been checked by hand.
+- Together AI has not been checked by hand.
+- On 20 December 2026 every base input and output price, for all 25 models, was compared again with the provider pages linked below, read by an automated fetch. All matched, including DeepSeek's weekly blend and Together AI's three models.
 
 ## OpenAI
 
