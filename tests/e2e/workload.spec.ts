@@ -258,6 +258,16 @@ for (const path of ["/", "/workload", "/models"]) {
   });
 }
 
+test("pages and API replies carry the basic security headers", async ({ request }) => {
+  for (const path of ["/", "/workload", "/api/health"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
+    expect(headers["x-frame-options"], path).toBe("DENY");
+    expect(headers["permissions-policy"], path).toBe("camera=(), microphone=(), geolocation=()");
+  }
+});
+
 test("the health check reports a missing database honestly", async ({ request }) => {
   const response = await request.get("/api/health");
   expect(await response.json()).toEqual({ status: "ok", database: "not-configured" });
@@ -284,6 +294,17 @@ test.describe("optimisation dashboard", () => {
     await expect(page.locator("[data-ticking]")).toHaveCount(0);
     await page.locator("#chart-title").scrollIntoViewIfNeeded();
     await expect(page.locator('[data-motion="bar"]').first()).toHaveCSS("transform", "none");
+  });
+
+  test("a screen reader gets the real saving before the figure has counted up", async ({ page }) => {
+    await priceSupportBot(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const overview = page.locator('section[aria-labelledby="overview-title"]');
+    const settled = await overview.locator("[data-value]").first().getAttribute("data-value");
+    expect(settled).toMatch(/^\$[1-9]/);
+    const heard = await overview.ariaSnapshot();
+    expect(heard).toContain(settled!);
+    expect(heard).not.toMatch(/Potential annual savings[^$]*\$0\b/);
   });
 
   test("leads with the saving, names one change to start with, and links every results section", async ({ page }) => {

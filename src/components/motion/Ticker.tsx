@@ -14,7 +14,8 @@ interface TickerProps {
 /**
  * A figure that glides to its new value when it changes, so a scenario switch reads as a change rather than a
  * swap. Only the text changes, so the layout never moves. With reduced motion it simply shows the value.
- * While it moves it carries data-ticking; data-value always holds the settled figure.
+ * While it moves it carries data-ticking; data-value always holds the settled figure, and a count-up gives
+ * screen readers the settled figure from the start.
  */
 export function Ticker({ value, format, from }: TickerProps) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -38,8 +39,22 @@ export function Ticker({ value, format, from }: TickerProps) {
     };
   }, [value, reduce, seen, from, amount]);
 
+  const settled = format(value);
+  // A count-up starts at the `from` figure until it scrolls into view, so screen readers get the settled
+  // figure from hidden text instead of the moving one. Nothing visible changes.
+  if (from !== undefined) {
+    return (
+      <>
+        <span className="sr-only">{settled}</span>
+        <m.span ref={ref} data-value={settled} aria-hidden="true">
+          {text}
+        </m.span>
+      </>
+    );
+  }
+
   return (
-    <m.span ref={ref} data-value={format(value)}>
+    <m.span ref={ref} data-value={settled}>
       {text}
     </m.span>
   );

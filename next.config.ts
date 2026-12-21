@@ -14,6 +14,23 @@ const nextConfig: NextConfig = {
     }));
     return [...workbench, { source: "/r/:reportId", destination: "/report/:reportId", permanent: false }];
   },
+  /**
+   * Basic protections on every page and API reply: browsers must not guess file types, other sites may not
+   * frame COSTIQ, cross-site links get only the origin, and the page asks for no camera, microphone or location.
+   */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

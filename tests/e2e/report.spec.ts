@@ -71,7 +71,8 @@ test("a visitor goes from workload to a shared, read-only report with the same f
     )
     .toBe(true);
   const optimised = await overview.locator("div", { hasText: "Optimised monthly spend" }).locator("dd").first().textContent();
-  const saving = await overview.locator("div", { hasText: "Potential annual savings" }).locator("dd").first().textContent();
+  // The saving carries a hidden copy for screen readers, so read its settled figure.
+  const saving = await overview.locator("div", { hasText: "Potential annual savings" }).locator("dd [data-value]").first().getAttribute("data-value");
 
   await page.getByRole("button", { name: "Generate shareable report" }).click();
   const saved = page.getByText(/Report CIQ-[A-Z0-9]{4}-[A-Z0-9]{4} saved\./);
