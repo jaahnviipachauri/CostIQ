@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 
-/** A one-way hash of the caller's IP address, used only as a rate-limit key and never stored. */
+/** A one-way hash of the caller's IP address, used only as a rate-limit key. The address itself is never stored. */
 export function visitorHash(request: Request): string {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   return createHash("sha256").update(ip).digest("hex");

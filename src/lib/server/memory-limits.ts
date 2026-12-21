@@ -1,8 +1,9 @@
 import "server-only";
 
 /**
- * In-memory limits for local use. They protect one server process only, which is why
- * plain-English entry stays off on the live site until the database-backed versions exist.
+ * In-memory limits. They protect one server process only: rate-limit.ts uses them as the fallback behind the
+ * shared database count. The AI spending cap is still only here, which is why plain-English entry stays off on
+ * the live site.
  */
 export class SlidingWindowLimiter {
   private readonly hits = new Map<string, number[]>();

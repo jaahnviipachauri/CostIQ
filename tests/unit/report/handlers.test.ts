@@ -186,6 +186,8 @@ describe("POST /api/leads", () => {
     expect((await submitLead(post(`${ORIGIN}/api/leads`, lead({ website: "http://spam" })), { store, limiter: allow })).status).toBe(400);
     expect((await submitLead(post(`${ORIGIN}/api/leads`, lead({ reportId: "../x" })), { store, limiter: allow })).status).toBe(400);
     expect((await submitLead(post(`${ORIGIN}/api/leads`, lead()), { store, limiter: deny })).status).toBe(429);
+    const asyncDeny = { take: async () => false };
+    expect((await submitLead(post(`${ORIGIN}/api/leads`, lead()), { store, limiter: asyncDeny })).status).toBe(429);
     expect((await submitLead(post(`${ORIGIN}/api/leads`, lead()), { store: null, limiter: allow })).status).toBe(503);
   });
 

@@ -17,7 +17,8 @@ const json = (body: unknown, status: number, headers: Record<string, string> = {
 export const reportPath = (id: string) => `/report/${id}`;
 
 interface Limiter {
-  take(key: string): boolean;
+  /** Shared across server copies when Supabase is set up; see rate-limit.ts. */
+  take(key: string): boolean | Promise<boolean>;
 }
 
 export interface CreateDeps {
@@ -32,7 +33,7 @@ export interface CreateDeps {
 /** POST /api/reports: validate, recompute on the server, freeze, store, and return the public link. */
 export async function createReport(request: Request, deps: CreateDeps): Promise<Response> {
   if (!deps.store) return json({ ok: false, reason: "not-configured" }, 503);
-  if (!deps.limiter.take(visitorHash(request))) return json({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": "3600" });
+  if (!(await deps.limiter.take(visitorHash(request)))) return json({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": "3600" });
 
   const read = await readJson(request, MAX_REPORT_REQUEST_BYTES);
   if (!read.ok) return json({ ok: false, reason: read.reason }, read.reason === "too-large" ? 413 : 400);
@@ -86,7 +87,7 @@ export async function emailReport(request: Request, id: string, deps: EmailDeps)
   if (!isReportId(id)) return json({ ok: false, reason: "invalid-id" }, 400);
   if (!deps.email) return json({ ok: false, reason: "not-configured" }, 503);
   if (!deps.store) return json({ ok: false, reason: "not-configured" }, 503);
-  if (!deps.limiter.take(visitorHash(request))) return json({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": "3600" });
+  if (!(await deps.limiter.take(visitorHash(request)))) return json({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": "3600" });
 
   const read = await readJson(request, 1_000);
   if (!read.ok) return json({ ok: false, reason: "invalid" }, 400);
@@ -118,7 +119,7 @@ const DEDUPE_WINDOW_MS = 24 * 60 * 60 * 1_000;
 /** POST /api/leads: validates and stores a consultation request. Lead records are never returned by any route. */
 export async function submitLead(request: Request, deps: LeadDeps): Promise<Response> {
   if (!deps.store) return json({ ok: false, reason: "not-configured" }, 503);
-  if (!deps.limiter.take(visitorHash(request))) return json({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": "3600" });
+  if (!(await deps.limiter.take(visitorHash(request)))) return json({ ok: false, reason: "rate-limited" }, 429, { "Retry-After": "3600" });
 
   const read = await readJson(request, 8_000);
   if (!read.ok) return json({ ok: false, reason: read.reason }, read.reason === "too-large" ? 413 : 400);
