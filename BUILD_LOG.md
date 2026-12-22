@@ -202,3 +202,15 @@ The deployment, the live checks and the code below were done late on 20 December
 
 - Plain-English entry has still not run against the real API, and stays off on the live site until its spending cap moves to the database.
 - Resend is not configured, so report emails are untested beyond the stubbed provider.
+
+## 22 December 2026 — submission documents
+
+**Hours worked:**
+
+**Objective:** Add the seven required documents that were missing from the repository root.
+
+**Shipped:**
+
+- `DEVLOG.md`, `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md` and `CUSTOMER_CONVERSATIONS.md`, written from the Git history, this build log, the live site's copy and the app's own price engine.
+- `CUSTOMER_CONVERSATIONS.md` states that no interviews were completed. None were invented.
+- `METRICS.md` defines the funnel but reports no usage numbers, because the site has no analytics.
